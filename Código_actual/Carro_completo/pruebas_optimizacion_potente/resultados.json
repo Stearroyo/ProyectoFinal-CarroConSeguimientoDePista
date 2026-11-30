@@ -1,0 +1,668 @@
+{
+ "fase3": [
+  {
+   "params": {
+    "u_e": 0.23,
+    "umbral": 0.458,
+    "kd": 0.31,
+    "busqueda": 5,
+    "pasos_agudo": 1,
+    "pasos_tope": 5,
+    "hueco": 1,
+    "voltear": 20,
+    "prep": 1,
+    "prep_max": 5,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 38,
+    "salir_otro": 3,
+    "max_girar": 36,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0882,
+   "completadas": 0.899,
+   "avance": 0.951,
+   "pasos": 1003,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.988,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.98,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.613,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.838,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.243,
+    "umbral": 0.443,
+    "kd": 0.361,
+    "busqueda": 5,
+    "pasos_agudo": 0,
+    "pasos_tope": 5,
+    "hueco": 0,
+    "voltear": 17,
+    "prep": 0,
+    "prep_max": 3,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 34,
+    "salir_otro": 3,
+    "max_girar": 36,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0869,
+   "completadas": 0.896,
+   "avance": 0.949,
+   "pasos": 991,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.978,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.96,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.632,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.863,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.241,
+    "umbral": 0.465,
+    "kd": 0.3,
+    "busqueda": 5,
+    "pasos_agudo": 1,
+    "pasos_tope": 5,
+    "hueco": 0,
+    "voltear": 19,
+    "prep": 1,
+    "prep_max": 5,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 29,
+    "salir_otro": 3,
+    "max_girar": 40,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0866,
+   "completadas": 0.896,
+   "avance": 0.952,
+   "pasos": 1007,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.973,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.967,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.632,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.875,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.241,
+    "umbral": 0.458,
+    "kd": 0.3,
+    "busqueda": 5,
+    "pasos_agudo": 1,
+    "pasos_tope": 5,
+    "hueco": 1,
+    "voltear": 20,
+    "prep": 1,
+    "prep_max": 5,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 31,
+    "salir_otro": 3,
+    "max_girar": 40,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0834,
+   "completadas": 0.894,
+   "avance": 0.95,
+   "pasos": 1012,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.978,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.967,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.619,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.85,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.215,
+    "umbral": 0.505,
+    "kd": 0.435,
+    "busqueda": 5,
+    "pasos_agudo": 1,
+    "pasos_tope": 5,
+    "hueco": 1,
+    "voltear": 19,
+    "prep": 1,
+    "prep_max": 5,
+    "escalar": 2,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 35,
+    "salir_otro": 3,
+    "max_girar": 47,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0833,
+   "completadas": 0.894,
+   "avance": 0.948,
+   "pasos": 1006,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.986,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.967,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.613,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.825,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.241,
+    "umbral": 0.458,
+    "kd": 0.353,
+    "busqueda": 5,
+    "pasos_agudo": 1,
+    "pasos_tope": 5,
+    "hueco": 1,
+    "voltear": 20,
+    "prep": 1,
+    "prep_max": 5,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 32,
+    "salir_otro": 3,
+    "max_girar": 33,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0809,
+   "completadas": 0.891,
+   "avance": 0.947,
+   "pasos": 1007,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.973,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.967,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.613,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.863,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.241,
+    "umbral": 0.446,
+    "kd": 0.407,
+    "busqueda": 4,
+    "pasos_agudo": 1,
+    "pasos_tope": 4,
+    "hueco": 1,
+    "voltear": 20,
+    "prep": 1,
+    "prep_max": 5,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 32,
+    "salir_otro": 3,
+    "max_girar": 33,
+    "min_reversa": 3,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0803,
+   "completadas": 0.9,
+   "avance": 0.951,
+   "pasos": 1084,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.99,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.967,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.613,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.863,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.215,
+    "umbral": 0.458,
+    "kd": 0.3,
+    "busqueda": 4,
+    "pasos_agudo": 1,
+    "pasos_tope": 5,
+    "hueco": 1,
+    "voltear": 19,
+    "prep": 1,
+    "prep_max": 4,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 35,
+    "salir_otro": 3,
+    "max_girar": 40,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.079,
+   "completadas": 0.9,
+   "avance": 0.95,
+   "pasos": 1094,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.993,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.987,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.6,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.838,
+     "n": 80
+    }
+   },
+   "es_actual": true
+  },
+  {
+   "params": {
+    "u_e": 0.25,
+    "umbral": 0.439,
+    "kd": 0.361,
+    "busqueda": 5,
+    "pasos_agudo": 0,
+    "pasos_tope": 5,
+    "hueco": 0,
+    "voltear": 17,
+    "prep": 1,
+    "prep_max": 4,
+    "escalar": 4,
+    "rev_fuerte": 5,
+    "girar_fuerte": 4,
+    "max_reversa": 35,
+    "salir_otro": 3,
+    "max_girar": 36,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 1
+   },
+   "puntaje": 1.077,
+   "completadas": 0.882,
+   "avance": 0.945,
+   "pasos": 978,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.966,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.954,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.619,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.825,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.25,
+    "umbral": 0.439,
+    "kd": 0.361,
+    "busqueda": 4,
+    "pasos_agudo": 1,
+    "pasos_tope": 5,
+    "hueco": 0,
+    "voltear": 17,
+    "prep": 2,
+    "prep_max": 4,
+    "escalar": 2,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 35,
+    "salir_otro": 3,
+    "max_girar": 36,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 1,
+    "salir_girar": 2
+   },
+   "puntaje": 1.0677,
+   "completadas": 0.885,
+   "avance": 0.945,
+   "pasos": 1081,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.988,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.96,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.561,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.838,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.215,
+    "umbral": 0.458,
+    "kd": 0.3,
+    "busqueda": 5,
+    "pasos_agudo": 1,
+    "pasos_tope": 4,
+    "hueco": 2,
+    "voltear": 19,
+    "prep": 1,
+    "prep_max": 4,
+    "escalar": 4,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 42,
+    "salir_otro": 3,
+    "max_girar": 44,
+    "min_reversa": 2,
+    "min_girar": 1,
+    "extra_reversa": 2,
+    "salir_girar": 1
+   },
+   "puntaje": 1.054,
+   "completadas": 0.866,
+   "avance": 0.928,
+   "pasos": 1007,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.971,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.94,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.594,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.713,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.215,
+    "umbral": 0.351,
+    "kd": 0.3,
+    "busqueda": 5,
+    "pasos_agudo": 0,
+    "pasos_tope": 5,
+    "hueco": 0,
+    "voltear": 19,
+    "prep": 1,
+    "prep_max": 3,
+    "escalar": 3,
+    "rev_fuerte": 6,
+    "girar_fuerte": 5,
+    "max_reversa": 35,
+    "salir_otro": 3,
+    "max_girar": 40,
+    "min_reversa": 1,
+    "min_girar": 2,
+    "extra_reversa": 2,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0502,
+   "completadas": 0.861,
+   "avance": 0.923,
+   "pasos": 988,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.947,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.967,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.574,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.775,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  },
+  {
+   "params": {
+    "u_e": 0.215,
+    "umbral": 0.56,
+    "kd": 0.467,
+    "busqueda": 5,
+    "pasos_agudo": 0,
+    "pasos_tope": 5,
+    "hueco": 1,
+    "voltear": 19,
+    "prep": 1,
+    "prep_max": 5,
+    "escalar": 1,
+    "rev_fuerte": 6,
+    "girar_fuerte": 4,
+    "max_reversa": 35,
+    "salir_otro": 3,
+    "max_girar": 47,
+    "min_reversa": 1,
+    "min_girar": 2,
+    "extra_reversa": 2,
+    "salir_girar": 1
+   },
+   "puntaje": 1.0498,
+   "completadas": 0.859,
+   "avance": 0.925,
+   "pasos": 986,
+   "por_tipo": {
+    "foto": {
+     "completadas": 0.944,
+     "n": 414
+    },
+    "curvas": {
+     "completadas": 0.927,
+     "n": 151
+    },
+    "esquinas": {
+     "completadas": 0.606,
+     "n": 155
+    },
+    "mixta": {
+     "completadas": 0.775,
+     "n": 80
+    }
+   },
+   "es_actual": false
+  }
+ ],
+ "rangos_fisica": {
+  "tau": [
+   0.15,
+   0.4
+  ],
+  "sig": [
+   0.005,
+   0.01
+  ],
+  "der": [
+   0.4,
+   0.85
+  ],
+  "v": [
+   0.8,
+   1.2
+  ],
+  "v_rev": [
+   0.8,
+   1.2
+  ],
+  "dmax": [
+   0.9,
+   1.1
+  ],
+  "t_dir": [
+   0.6,
+   2.0
+  ],
+  "ruido": [
+   0.02,
+   0.05
+  ]
+ },
+ "mezcla": [
+  [
+   "foto",
+   0.5
+  ],
+  [
+   "curvas",
+   0.2
+  ],
+  [
+   "esquinas",
+   0.2
+  ],
+  [
+   "mixta",
+   0.1
+  ]
+ ],
+ "segundos": 4109
+}

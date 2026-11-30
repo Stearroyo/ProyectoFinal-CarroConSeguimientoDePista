@@ -1,0 +1,202 @@
+{
+ "afinada 3.0": {
+  "params": {
+   "buscar_atras": 14,
+   "reversa": 12,
+   "giro_reversa": 1,
+   "avance_min": 1,
+   "avance": 17,
+   "cortar": 0,
+   "ventana": 89,
+   "busca": 4,
+   "busca_atras": 17,
+   "memoria": 1,
+   "umbral": 0.48
+  },
+  "bien": 296,
+  "llegadas": 326,
+  "ok": 150,
+  "n": 194,
+  "izq": [
+   153,
+   160
+  ],
+  "der": [
+   143,
+   166
+  ],
+  "rama": 0.9079754601226994,
+  "rama_izq": 0.95625,
+  "rama_der": 0.8614457831325302,
+  "completadas": 0.7731958762886598,
+  "puntaje": 1.0346968291863297
+ },
+ "afinada 1.1": {
+  "params": {
+   "buscar_atras": 26,
+   "reversa": 12,
+   "giro_reversa": 1,
+   "avance_min": 3,
+   "avance": 9,
+   "cortar": 0,
+   "ventana": 30,
+   "busca": 4,
+   "busca_atras": 14,
+   "memoria": 1,
+   "umbral": 0.5
+  },
+  "bien": 289,
+  "llegadas": 364,
+  "ok": 180,
+  "n": 194,
+  "izq": [
+   157,
+   181
+  ],
+  "der": [
+   132,
+   183
+  ],
+  "rama": 0.7939560439560439,
+  "rama_izq": 0.8674033149171271,
+  "rama_der": 0.7213114754098361,
+  "completadas": 0.9278350515463918,
+  "puntaje": 0.9359363131375975
+ },
+ "afinada 3.1": {
+  "params": {
+   "buscar_atras": 12,
+   "reversa": 10,
+   "giro_reversa": 1,
+   "avance_min": 2,
+   "avance": 17,
+   "cortar": 0,
+   "ventana": 89,
+   "busca": 4,
+   "busca_atras": 18,
+   "memoria": 0,
+   "umbral": 0.5
+  },
+  "bien": 261,
+  "llegadas": 322,
+  "ok": 146,
+  "n": 194,
+  "izq": [
+   140,
+   156
+  ],
+  "der": [
+   121,
+   166
+  ],
+  "rama": 0.8105590062111802,
+  "rama_izq": 0.8974358974358975,
+  "rama_der": 0.7289156626506024,
+  "completadas": 0.7525773195876289,
+  "puntaje": 0.9120884639923593
+ },
+ "decidida #35": {
+  "params": {
+   "buscar_atras": 24,
+   "reversa": 10,
+   "giro_reversa": 1,
+   "avance_min": 8,
+   "avance": 19,
+   "cortar": 1,
+   "ventana": 42,
+   "busca": 5,
+   "busca_atras": 20,
+   "memoria": 1,
+   "umbral": 0.4
+  },
+  "bien": 248,
+  "llegadas": 307,
+  "ok": 129,
+  "n": 194,
+  "izq": [
+   137,
+   149
+  ],
+  "der": [
+   111,
+   158
+  ],
+  "rama": 0.8078175895765473,
+  "rama_izq": 0.9194630872483222,
+  "rama_der": 0.7025316455696202,
+  "completadas": 0.6649484536082474,
+  "puntaje": 0.8776357138940405
+ },
+ "decidida (actual)": {
+  "params": {
+   "buscar_atras": 30,
+   "reversa": 4,
+   "giro_reversa": 1,
+   "avance_min": 3,
+   "avance": 12,
+   "cortar": 1,
+   "ventana": 60,
+   "busca": 8,
+   "busca_atras": 12,
+   "memoria": 1,
+   "umbral": 0.5
+  },
+  "bien": 208,
+  "llegadas": 352,
+  "ok": 172,
+  "n": 194,
+  "izq": [
+   120,
+   175
+  ],
+  "der": [
+   88,
+   177
+  ],
+  "rama": 0.5909090909090909,
+  "rama_izq": 0.6857142857142857,
+  "rama_der": 0.4971751412429379,
+  "completadas": 0.8865979381443299,
+  "puntaje": 0.7119883087382651
+ },
+ "borde (actual)": {
+  "params": {},
+  "bien": 206,
+  "llegadas": 366,
+  "ok": 180,
+  "n": 194,
+  "izq": [
+   119,
+   184
+  ],
+  "der": [
+   87,
+   182
+  ],
+  "rama": 0.5628415300546448,
+  "rama_izq": 0.6467391304347826,
+  "rama_der": 0.47802197802197804,
+  "completadas": 0.9278350515463918,
+  "puntaje": 0.6975168091443231
+ },
+ "version 2": {
+  "params": {},
+  "bien": 203,
+  "llegadas": 366,
+  "ok": 182,
+  "n": 194,
+  "izq": [
+   115,
+   182
+  ],
+  "der": [
+   88,
+   184
+  ],
+  "rama": 0.5546448087431693,
+  "rama_izq": 0.6318681318681318,
+  "rama_der": 0.4782608695652174,
+  "completadas": 0.9381443298969072,
+  "puntaje": 0.6964433112157796
+ }
+}

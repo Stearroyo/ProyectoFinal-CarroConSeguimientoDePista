@@ -1,0 +1,192 @@
+{
+ "afinada 2.3": {
+  "params": {
+   "reversa": 13,
+   "giro_reversa": 1,
+   "avance": 14,
+   "ventana": 30,
+   "busca": 2,
+   "umbral": 0.46
+  },
+  "bien": 1064,
+  "llegadas": 1222,
+  "ok": 596,
+  "n": 669,
+  "rama": 0.8707037643207856,
+  "completadas": 0.890881913303438,
+  "puntaje": 1.0488801469814732
+ },
+ "afinada 2.6": {
+  "params": {
+   "reversa": 13,
+   "giro_reversa": 1,
+   "avance": 15,
+   "ventana": 31,
+   "busca": 2,
+   "umbral": 0.51
+  },
+  "bien": 1066,
+  "llegadas": 1219,
+  "ok": 579,
+  "n": 669,
+  "rama": 0.874487284659557,
+  "completadas": 0.8654708520179372,
+  "puntaje": 1.0475814550631446
+ },
+ "decidida #160": {
+  "params": {
+   "reversa": 14,
+   "giro_reversa": 1,
+   "avance": 16,
+   "ventana": 60,
+   "busca": 1,
+   "umbral": 0.68
+  },
+  "bien": 1068,
+  "llegadas": 1233,
+  "ok": 590,
+  "n": 669,
+  "rama": 0.8661800486618005,
+  "completadas": 0.8819133034379671,
+  "puntaje": 1.042562709349394
+ },
+ "afinada 1.5": {
+  "params": {
+   "reversa": 14,
+   "giro_reversa": 1,
+   "avance": 16,
+   "ventana": 60,
+   "busca": 1,
+   "umbral": 0.68
+  },
+  "bien": 1068,
+  "llegadas": 1233,
+  "ok": 590,
+  "n": 669,
+  "rama": 0.8661800486618005,
+  "completadas": 0.8819133034379671,
+  "puntaje": 1.042562709349394
+ },
+ "afinada 0.0": {
+  "params": {
+   "reversa": 14,
+   "giro_reversa": 1,
+   "avance": 15,
+   "ventana": 33,
+   "busca": 13,
+   "umbral": 0.44
+  },
+  "bien": 1009,
+  "llegadas": 1153,
+  "ok": 538,
+  "n": 669,
+  "rama": 0.8751084128360798,
+  "completadas": 0.804185351270553,
+  "puntaje": 1.0359454830901904
+ },
+ "afinada 0.6": {
+  "params": {
+   "reversa": 14,
+   "giro_reversa": 1,
+   "avance": 16,
+   "ventana": 33,
+   "busca": 13,
+   "umbral": 0.4
+  },
+  "bien": 1009,
+  "llegadas": 1154,
+  "ok": 539,
+  "n": 669,
+  "rama": 0.8743500866551126,
+  "completadas": 0.8056801195814649,
+  "puntaje": 1.0354861105714055
+ },
+ "decidida #98": {
+  "params": {
+   "reversa": 14,
+   "giro_reversa": 1,
+   "avance": 16,
+   "ventana": 33,
+   "busca": 13,
+   "umbral": 0.44
+  },
+  "bien": 1007,
+  "llegadas": 1152,
+  "ok": 538,
+  "n": 669,
+  "rama": 0.8741319444444444,
+  "completadas": 0.804185351270553,
+  "puntaje": 1.034969014698555
+ },
+ "afinada 0.1": {
+  "params": {
+   "reversa": 14,
+   "giro_reversa": 1,
+   "avance": 16,
+   "ventana": 33,
+   "busca": 10,
+   "umbral": 0.44
+  },
+  "bien": 1007,
+  "llegadas": 1152,
+  "ok": 538,
+  "n": 669,
+  "rama": 0.8741319444444444,
+  "completadas": 0.804185351270553,
+  "puntaje": 1.034969014698555
+ },
+ "afinada 5.0": {
+  "params": {
+   "reversa": 13,
+   "giro_reversa": 1,
+   "avance": 12,
+   "ventana": 51,
+   "busca": 4,
+   "umbral": 0.46
+  },
+  "bien": 1034,
+  "llegadas": 1210,
+  "ok": 581,
+  "n": 669,
+  "rama": 0.8545454545454545,
+  "completadas": 0.8684603886397608,
+  "puntaje": 1.0282375322734068
+ },
+ "afinada 4.3": {
+  "params": {
+   "reversa": 12,
+   "giro_reversa": 1,
+   "avance": 3,
+   "ventana": 74,
+   "busca": 7,
+   "umbral": 0.39
+  },
+  "bien": 1060,
+  "llegadas": 1246,
+  "ok": 577,
+  "n": 669,
+  "rama": 0.8507223113964687,
+  "completadas": 0.8624813153961136,
+  "puntaje": 1.0232185744756914
+ },
+ "borde (actual)": {
+  "params": {},
+  "bien": 708,
+  "llegadas": 1313,
+  "ok": 633,
+  "n": 669,
+  "rama": 0.5392231530845393,
+  "completadas": 0.9461883408071748,
+  "puntaje": 0.7284608212459742
+ },
+ "version 2": {
+  "params": {},
+  "bien": 664,
+  "llegadas": 1310,
+  "ok": 634,
+  "n": 669,
+  "rama": 0.5068702290076336,
+  "completadas": 0.9476831091180867,
+  "puntaje": 0.6964068508312509
+ }
+}

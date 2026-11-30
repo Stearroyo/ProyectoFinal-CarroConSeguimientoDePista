@@ -1,0 +1,9 @@
+{
+  "ACCION_COLOR": {
+    "ROJO": "preguntar",
+    "VERDE": "preguntar",
+    "AZUL": "preguntar"
+  },
+  "FRENAR_SEG": 10.0,
+  "RETROCEDER_SEG": 3.0
+}
