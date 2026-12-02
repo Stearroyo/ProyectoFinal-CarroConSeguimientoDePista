@@ -109,7 +109,10 @@ class ConductorPredictivo:
                  hueco=0, seguir_min=6, extra_reversa=0, extra_prop=0.0, margen_reversa=0,
                  max_reversa=60, salir_otro=1, max_girar=60, voltear=0, min_reversa=0, min_girar=0,
                  razon_ciego=1.0, salir_girar=0, prep=0, prep_max=99, escalar=0, rev_fuerte=0,
-                 girar_fuerte=0, lado_visto=0, atras_recto=0, nombre="predictivo"):
+                 girar_fuerte=0, lado_visto=0, atras_recto=0, otro_e=0.0, lado_e=None, girar_visto=0, lado_cruce=0.0,
+                 pulso_e=0.0, pulso_n=2, contra_de=0.0, inercia=0, inercia_ad=0, ver_min=0.0, pico_min=0.0, escalar_crece=0, lado_ultimo=0.0,
+                 ciclo_seguir=3, deshacer=0, deriv_reset=0,
+                 nombre="predictivo"):
         self.u_e, self.kd, self.umbral = u_e, kd, umbral
         self.pasos_agudo, self.pasos_tope, self.busqueda = pasos_agudo, pasos_tope, busqueda
         self.hueco, self.seguir_min = hueco, seguir_min
@@ -123,6 +126,64 @@ class ConductorPredictivo:
         self.escalar, self.rev_fuerte, self.girar_fuerte = escalar, rev_fuerte, girar_fuerte
         self.lado_visto = lado_visto
         self.atras_recto = atras_recto   # pasos de reversa con las ruedas rectas al final de cada reversa
+        # (carro real 30/11/2026) en el giro sostenido, contar también como "la cinta está del otro lado"
+        # cuando el error apunta al otro lado con |e| > otro_e, aunque ningún sensor pase de `umbral`.
+        # Sin esto, si la reversa reencuentra la cinta del lado contrario al recordado, sigue girando
+        # hacia el lado viejo, se sale y retrocede hacia el lado equivocado (~30 cm en la pista).
+        self.otro_e = otro_e
+        # (carro real 30/11/2026) lado_e: |e| mínimo para recordar el lado de la cinta (antes, u_e). Con u_e
+        # = 0,23, si lo último que vio fue la cinta en un sensor con |e| < 0,23 (la cruzó al zigzaguear),
+        # seguía recordando el lado anterior y buscaba/retrocedía hacia el lado equivocado.
+        self.lado_e = u_e if lado_e is None else lado_e
+        # girar_visto: pasos mínimos adelante después de una reversa que SÍ volvió a ver la cinta. El motor
+        # tarda en pasar de reversa a adelante: con 1 paso no alcanzaba a regresar a la cinta (la reversa la
+        # cruzó), declaraba "perdida" otra vez y empezaba otra reversa larga alejándose de la cinta.
+        self.girar_visto = girar_visto
+        # lado_cruce: si la cinta pasó de un sensor al otro (el error anterior era > u_e de un lado y el de
+        # ahora es > lado_cruce del otro), recordar el lado nuevo aunque el error sea chico.
+        self.lado_cruce = lado_cruce
+        # (pista real 30/11/2026: hacía más reversa en las rectas que en las curvas) el volante es todo o nada
+        # y tarda en ir y volver; con los sensores 30 cm adelante, al corregir de golpe los sensores se pasan
+        # de la cinta y la pierden. pulso_e: si |error| < pulso_e, gira solo 1 de cada `pulso_n` pasos (las
+        # ruedas no llegan al tope: corrección más suave). contra_de: si el error ya viene bajando más rápido
+        # que esto, enderezar un paso hacia el otro lado para frenar el giro del carro.
+        self.pulso_e, self.pulso_n, self.contra_de = pulso_e, max(1, int(pulso_n)), contra_de
+        # inercia / inercia_ad: al pasar de adelante a reversa (o al revés) el carro sigue rodando unos pasos
+        # en el sentido anterior. Si las ruedas cambian de lado de inmediato, en esos pasos el carro gira AL
+        # REVÉS y se tuerce más (se vio en el simulador con la física de la pista real). Durante los primeros
+        # `inercia` pasos de cada reversa (e `inercia_ad` de cada avance de la maniobra) las ruedas se quedan
+        # como estaban, así el carro sigue girando hacia el lado de la cinta mientras frena.
+        self.inercia, self.inercia_ad = inercia, inercia_ad
+        # ver_min: la reversa da la cinta por encontrada solo cuando un sensor la ve al menos así de fuerte
+        # (carro real 30/11/2026: la reversa apenas rozaba el borde, 0,1-0,3, avanzaba 4 pasos que la inercia se
+        # comía y volvía a perderla: ~100 idas y vueltas en el mismo lugar). 0 = basta con no estar perdida.
+        self.ver_min = ver_min
+        # pico_min: (16:33) con ver_min = 0,4, si la reversa pasaba por la cinta con lecturas de 0,33-0,39 no la daba
+        # por encontrada y retrocedía hasta max_reversa (~50 cm). Ahora también termina en el PUNTO MÁS CERCANO a
+        # la cinta: si la lectura llegó a >= pico_min y ya bajó al 70 % de su máximo, el sensor pasó sobre ella.
+        self.pico_min = pico_min
+        # escalar_crece: (pedido 30/11: "avanza y reversa pero vuelve al mismo lugar") cada ida y vuelta fallida
+        # DESPUÉS de empezar la maniobra decidida suma estos pasos a su reversa y a su avance mínimos, así no
+        # repite el mismo movimiento y cae siempre en el mismo lugar.
+        self.escalar_crece = escalar_crece
+        # lado_ultimo: (datos reales del 30/11: en 1944 pérdidas el carro buscó del lado correcto el 80 %; buscar
+        # hacia el lado de la ÚLTIMA lectura con la cinta visible acierta el 91 %) al perder la cinta, el lado
+        # recordado pasa a ser el de la última lectura visible si |error| > lado_ultimo (0 = apagado)
+        self.lado_ultimo = lado_ultimo
+        # ciclo_seguir: (carro real 01/12, corridas 10:16 y 10:43: 20 s de ida y vuelta en una curva cerrada) la
+        # maniobra solo cuenta como buena si después SIGUE la cinta estos pasos; antes bastaban 3 y una pérdida
+        # en modo seguir no se contaba como intento fallido, así la maniobra decidida (escalar) nunca llegaba.
+        self.ciclo_seguir = ciclo_seguir
+        # deshacer = 1 (pedido 01/12: "que guarde los últimos datos de negro y se devuelva por ese mismo lugar"): la
+        # reversa REPITE AL REVÉS los pasos dados desde la última lectura con cinta (mismo giro, sentido contrario;
+        # cada paso adelante se deshace con razon_ciego pasos atrás) y después sigue con la reversa normal.
+        self.deshacer = deshacer
+        # deriv_reset = 1 (01/12/2026 ~20:30, desktop; corrida #23, V1 pidiendo la derecha: FALLÓ): cuando otro (la maniobra
+        # de la V o el verde) manejó los últimos pasos, al retomar el control el conductor comparaba contra el error de ANTES
+        # de la maniobra (5 s atrás). Con la cinta centrada (e = -0,03) y el error viejo -0,27, la "variación" 0,24 disparaba
+        # `contra_de` y giraba a la IZQUIERDA (adelante-izq), perdía la cinta y se iba por la otra rama. Con 1, al retomar
+        # se toma el error actual como el anterior (variación 0). 0 = como antes. Solo cambia el primer paso tras otro.
+        self.deriv_reset = deriv_reset
         self.nombre = nombre
         self.reiniciar()
 
@@ -137,13 +198,19 @@ class ConductorPredictivo:
         self.n_tope = 0               # pasos seguidos girando al tope hacia `lado` con la línea de ese lado
         self.n_ciego = 0              # pasos adelante desde la última vez que vio la cinta
         self.e_prev = 0.0
+        self.n_pulso = 0
         self.e_hist = deque(maxlen=3)  # últimos errores con la línea visible
         self.rev_hasta_ver = None     # pasos de reversa que necesitó para volver a verla
+        self.pico = 0.0; self.pico_e = 0.0   # lectura más alta en esta reversa y el error en ese momento
+        self.e_ult_visible = 0.0      # error de la última lectura con la cinta visible
+        self.t_forzado = -10 ** 6     # cuándo la bifurcación fijó el lado (no se cambia por 20 pasos)
         self.limite_rev = self.max_reversa
         self.n_otro = 0
         self.volteado = False         # ya cambió de lado en esta maniobra
         self.dudoso = False           # el lado salió de un cambio a ciegas y no se ha confirmado
         self.ultima = None            # última acción que eligió este conductor
+        self.camino = []              # pasos desde la última lectura con cinta (para deshacer)
+        self.plan_rev = []
         self.e_visto = None           # último error que vio este conductor
         self.lado_forzado = None      # lado que pidió el envoltorio de bifurcación (forzar_lado)
         self.n_ciclos = 0             # ciclos reversa -> adelante seguidos sin volver a seguir la línea
@@ -156,18 +223,29 @@ class ConductorPredictivo:
     def forzar_lado(self, lado):
         """El envoltorio de bifurcación sabe hacia qué lado está la rama pedida: usarlo como
         lado recordado en la próxima maniobra."""
-        self.lado_forzado = lado; self.lado = lado
+        self.lado_forzado = lado; self.lado = lado; self.t_forzado = self.t
 
     def _cambiar(self, modo):
         self.modo = modo; self.n_modo = 0; self.n_seguir = 0
         decidida = bool(self.escalar) and self.n_ciclos >= self.escalar
+        crece = self.escalar_crece * max(0, self.n_ciclos - self.escalar) if decidida else 0
         if modo == REVERSA:
-            self.min_rev_act = max(self.min_reversa, self.rev_fuerte) if decidida else self.min_reversa
+            self.min_rev_act = max(self.min_reversa, self.rev_fuerte + crece) if decidida else self.min_reversa
         if modo == GIRAR:
-            self.min_gir_act = max(self.min_girar, self.girar_fuerte) if decidida else self.min_girar
+            self.min_gir_act = max(self.min_girar, self.girar_fuerte + crece) if decidida else self.min_girar
+            if self.girar_visto and self.rev_hasta_ver is not None:
+                self.min_gir_act = max(self.min_gir_act, self.girar_visto)
         if modo == REVERSA:
-            self.rev_hasta_ver = None; self.n_prep = 0; self.n_recto = 0
+            self.rev_hasta_ver = None; self.n_prep = 0; self.n_recto = 0; self.pico = 0.0; self.pico_e = 0.0
             self.n_ciego_inicio = self.n_ciego
+            self.plan_rev = []
+            if self.deshacer:
+                acum = 0.0
+                for d, g in reversed(self.camino):
+                    if d > 0:
+                        acum += self.razon_ciego
+                        while acum >= 1.0:
+                            self.plan_rev.append(g); acum -= 1.0
             self.limite_rev = self.max_reversa
             if self.margen_reversa:
                 self.limite_rev = min(self.max_reversa,
@@ -177,18 +255,36 @@ class ConductorPredictivo:
         if modo in self.cuenta:
             self.cuenta[modo] += 1
 
+    def _atras(self):
+        return ATRAS[self.lado if self.n_modo < self.inercia else -self.lado]
+
+    def _girar(self):
+        return ADELANTE[-self.lado if self.n_modo < self.inercia_ad else self.lado]
+
     # ------------------------------------------------------------------
     def _observar(self, perc, e):
         """Actualiza la memoria con la lectura de este paso (línea visible)."""
         if perc.l >= self.umbral and perc.r >= self.umbral:
             self.t_centrado = self.t
-        if abs(e) > self.u_e:
+        if abs(e) > self.lado_e:
             self.lado = 1 if e > 0 else -1
+            self.dudoso = False
+        elif (self.lado_cruce and abs(e) > self.lado_cruce and self.e_hist
+              and abs(self.e_hist[-1]) > self.u_e and _signo(self.e_hist[-1]) == -_signo(e)):
+            self.lado = _signo(e)            # la cruzó: ahora está del otro lado
             self.dudoso = False
         self.e_hist.append(e)
 
+    def _usar_lado_ultimo(self):
+        if (self.lado_ultimo and abs(self.e_ult_visible) > self.lado_ultimo
+                and self.t - self.t_forzado > 20):        # tras la bifurcación manda el lado de la rama
+            self.lado = 1 if self.e_ult_visible > 0 else -1
+
     def _decidir_perdida(self):
         """Se acaba de perder la línea: estimar qué tan cerrada es la vuelta y elegir maniobra."""
+        self._usar_lado_ultimo()
+        if self.ciclo_seguir > 3 and self.n_seguir < self.ciclo_seguir:
+            self.n_ciclos += 1                  # la siguió muy poco desde la maniobra anterior: otro intento fallido
         desde_centrado = self.t - self.t_centrado
         simultanea = len(self.e_hist) > 0 and max(abs(e) for e in self.e_hist) < 0.3
         if self.hueco and simultanea and desde_centrado <= 2 and self.n_seguir >= self.seguir_min:
@@ -212,6 +308,10 @@ class ConductorPredictivo:
             self._cambiar(SEGUIR); self.n_tope = 0; self.n_ciego = 0
             self.lado = perc.side if self.lado_forzado is None else self.lado_forzado
             self.t_centrado = self.t; self.e_hist.clear(); self.dudoso = False
+            if self.deriv_reset:
+                self.e_prev = perc.e                # no comparar contra el error de antes de la maniobra
+        if not perc.is_lost:
+            self.e_ult_visible = perc.e
         self.lado_forzado = None
         self.e_visto = perc.e
         a = self._elegir(perc)
@@ -220,6 +320,10 @@ class ConductorPredictivo:
         elif not perc.is_lost:
             self.n_ciego = 0; self.volteado = False
         self.ultima = a
+        if not perc.is_lost:
+            self.camino = []
+        elif ACTIONS[a][0] != 0:
+            self.camino.append(ACTIONS[a])
         self.t += 1; self.n_modo += 1
         return a
 
@@ -247,9 +351,13 @@ class ConductorPredictivo:
                 return ADELANTE[self.lado]
 
         if self.modo == REVERSA:
-            if not perdida and self.rev_hasta_ver is None:
+            m = max(perc.l, perc.r)
+            paso_pico = self.pico_min and self.pico >= self.pico_min and m < 0.7 * self.pico
+            if m > self.pico:
+                self.pico, self.pico_e = m, perc.e   # dónde estaba la cinta en el punto más cercano
+            if self.rev_hasta_ver is None and ((not perdida and m >= self.ver_min) or paso_pico):
                 self.rev_hasta_ver = self.n_modo
-                e = perc.e
+                e = self.pico_e if paso_pico else perc.e
                 if (self.lado_visto == 2 or (self.lado_visto == 1 and self.dudoso)) and abs(e) > self.u_e:
                     self.lado = 1 if e > 0 else -1; self.dudoso = False
             if self.rev_hasta_ver is not None:
@@ -264,32 +372,40 @@ class ConductorPredictivo:
                         self.n_prep += 1
                         return ATRAS[self.lado]
                     self._cambiar(GIRAR)
-                    return ADELANTE[self.lado]
-            elif (self.voltear and not self.volteado
+                    return self._girar()
+            # (30/11/2026) solo con la cinta PERDIDA: si la ve débil (por debajo de ver_min), `volteado` se borra en
+            # cada paso (ver __call__) y el lado cambiaba en CADA paso: la dirección golpeaba izq-der-izq... y el carro
+            # se quedaba pegado en reversa (corrida 17:32, 9 veces)
+            elif (perdida and self.voltear and not self.volteado
                   and self.n_modo >= round(self.n_ciego_inicio * self.razon_ciego) + self.voltear):
                 self.lado = -self.lado; self.volteado = True; self.dudoso = True
             elif self.n_modo >= self.limite_rev:
                 self._cambiar(GIRAR)
-                return ADELANTE[self.lado]
-            return ATRAS[-self.lado]        # la nariz gira hacia `lado`
+                return self._girar()
+            if self.plan_rev:
+                return ATRAS[self.plan_rev.pop(0)]   # deshaciendo el camino hasta el último negro
+            return self._atras()            # la nariz gira hacia `lado`
 
         if self.modo == GIRAR:
-            self.n_otro = self.n_otro + 1 if (ve_otro and not ve_lado) else 0
+            otro = (ve_otro and not ve_lado) or (
+                self.otro_e and not perdida and _signo(perc.e) == -self.lado and abs(perc.e) > self.otro_e)
+            self.n_otro = self.n_otro + 1 if otro else 0
             if perdida:
                 if self.n_modo >= self.max_girar:
                     self.modo = SEGUIR
                 elif self.n_modo < self.min_gir_act:
-                    return ADELANTE[self.lado]  # carrera mínima: seguir girando
+                    return self._girar()        # carrera mínima: seguir girando
                 else:
                     self.n_ciclos += 1          # otra ida y vuelta sin agarrar la línea
+                    self._usar_lado_ultimo()
                     self._cambiar(REVERSA)
-                    return ATRAS[-self.lado]
+                    return self._atras()
             elif ((ve_l and ve_r) or (self.salir_otro and self.n_otro >= self.salir_otro)
                   or self.n_modo >= self.max_girar
                   or (self.salir_girar == 1 and ve_lado) or (self.salir_girar == 2 and (ve_l or ve_r))):
                 self.modo = SEGUIR          # centrada o ya la cruzó: seguirla normal
             else:
-                return ADELANTE[self.lado]  # sostener el giro aunque un sensor vea cinta
+                return self._girar()        # sostener el giro aunque un sensor vea cinta
 
         # ---------- seguir la línea ----------
         if perdida:
@@ -298,12 +414,21 @@ class ConductorPredictivo:
         e = perc.e
         self._observar(perc, e)
         self.n_seguir += 1
-        if self.n_seguir >= 3:
+        if self.n_seguir >= max(3, self.ciclo_seguir):
             self.n_ciclos = 0               # ya la está siguiendo: la maniobra funcionó
         de = e - self.e_prev
         self.e_prev = e
         ep = e + self.kd * de
         giro = _signo(ep) if abs(ep) > self.u_e else 0
+        if giro != 0 and self.pulso_e and abs(ep) < self.pulso_e:
+            if self.n_pulso % self.pulso_n:
+                giro = 0                    # pulso: este paso con las ruedas rectas
+            self.n_pulso += 1
+        else:
+            self.n_pulso = 0
+        if (giro == 0 and self.contra_de and abs(de) > self.contra_de and _signo(de) == -_signo(e)
+                and abs(e) < self.u_e):
+            giro = _signo(de)               # frenar el giro del carro antes de pasarse de la cinta
         if giro != 0 and giro == self.lado and _signo(e) == self.lado:
             self.n_tope += 1
         else:
@@ -332,7 +457,63 @@ VARIANTES = {
     #   + (carro real, 29/11/2026) cambia de lado a los 12 cm y, tras 2 idas y vueltas sin agarrar la
     #   línea, hace una MANIOBRA DECIDIDA: 5 pasos de reversa y 8 de avance al tope sin interrumpirse.
     #   Con inercia del motor (TAU_MOTOR 0,1-0,3 s) sube de 0-15 % a 80-98 % en curvas.
-    "predictivo": dict(u_e=0.23, umbral=0.458, kd=0.31, busqueda=5, pasos_agudo=1, pasos_tope=5, hueco=1, voltear=20, prep=1, prep_max=5, escalar=3, rev_fuerte=6, girar_fuerte=4, max_reversa=38, salir_otro=3, max_girar=36, min_reversa=2, min_girar=1, extra_reversa=1, salir_girar=1, lado_visto=1),   # optimizado con optimizar_conductor.py (en pasos)
+    #   (30/11/2026) pasos_tope 5 -> 0: en el carro real "llevaba 5 pasos girando al tope" pasaba en plena recta
+    #   y lo mandaba directo a reversa; en el simulador sin esa regla completa igual o un poco más (foto 99->100 %).
+    #   (30/11/2026, tarde) RE-ENTRENADO en una copia de la pista real (optimizar_pista_real.py: octágono en
+    #   sentido horario, 8 esquinas de 45° a la derecha, V en el lado izquierdo, giro a la derecha débil e
+    #   inercia del motor), 2 rondas de ~1200 candidatos. Elegido el que funciona en la pista real Y en las
+    #   genéricas: en 200 vueltas de la pista real completa igual que el anterior (84 %) pero 34 % más rápido
+    #   (773 pasos vs 1172) y con menos reversa (40 % vs 49 %); en las genéricas completa 87 % (antes 79 %).
+    #   Usa `inercia` = 4 (las ruedas esperan a que el carro deje de rodar hacia adelante al empezar la reversa)
+    #   y busca 7 pasos adelante antes de retroceder (en pi_conducir: BUSQUEDA_PI).
+    #   (30/11/2026, ronda 3: avance y reversa a PWM 130, "Sostén a la derecha" 70) "REGRESAR AL ÚLTIMO NEGRO Y
+    #   AVANZAR" (pedido): la reversa dura solo hasta volver a ver la cinta (prep, rev_fuerte, min_reversa y
+    #   extra_reversa en 0). En 300 vueltas de la pista real completa igual (87 %) que con esos pasos extra, 5 %
+    #   más lento, y es el único que nunca da media vuelta en las pistas genéricas (0/240 vs 8/240).
+    #   (16:15) en la pista daba ~100 idas y vueltas en el mismo lugar: la reversa apenas rozaba el borde y la
+    #   maniobra decidida avanzaba solo 4 pasos. Ahora la reversa termina con un sensor >= 0,4 sobre la cinta
+    #   (ver_min) y la maniobra decidida retrocede >= 6 y avanza >= 8 pasos: simulador 82 -> 86 %, 7 % más rápido.
+    #   (16:33) con 0,4 la reversa pasaba la cinta leyendo 0,33-0,39 y retrocedía ~50 cm: ahora ver_min 0,3 y
+    #   termina también en el punto más cercano (pico_min 0,15). Simulador 88-98 %, sin medias vueltas.
+    #   (30/11/2026 ~18:00, ronda 4: 2400 variantes, castigo a reversas de >30 pasos y a "atascos" = 3 s sin
+    #   avanzar 5 cm; validado con el arreglo de `voltear` y sin `inercia`, como corre en la Pi con ESPERA_GIRO):
+    #   en 400 vueltas de la pista real completa igual (88 %), reversas largas 1,14 -> 0,33 por vuelta (-71 %) y
+    #   atascos 1,06 -> 0,98. Reversa máxima 16 pasos y cambio de lado a los 8 pasos sin ver la cinta.
+    #   (01/12/2026, entrenamiento de la noche en sim_realista.py: el loop de la Pi con pausa de giro, fricción,
+    #   patinaje, relieves, reflejos, pegues y vibración calibrados con las corridas reales; 6000 variantes, 8,5 h)
+    #   validado en 1500 vueltas nuevas: completa 90 -> 96 %, atascos 2,33 -> 1,58 por vuelta, cruces bruscos 7,0 -> 5,8;
+    #   en la versión "dura" (más golpes, reflejos y vibración) 85 -> 95 %. Va con ESPERA_GIRO = 2 y BUSQUEDA_PI = 5.
+    #   (01/12/2026 ~10:10, pedido del usuario: "tiene que haber un límite en esa reversa") max_reversa 17 -> 15.
+    #   Simulador con el freno calibrado a las reversas reales: reversas de 16+ pasos 18 % -> 4 %, completa 95 -> 93,5 %.
+    #   Topes más cortos (12) o "volver solo lo avanzado" no bajan lo retrocedido por vuelta y se pierde mucho más.
+    #   (01/12/2026 ~12:30, DESKTOP, entrenamiento D2 en la GPU con la V real: aviso 0,20-0,32 m, para al ver el amarillo,
+    #   V v3 con comprometido=1, inercia=0, tope de reversa 15, castigo a cruces bruscos y a reversas de 16+ pasos, premio
+    #   por acertar la rama). validar_candidato.py (procesador, V real a 0,26 m): completa 97,8 -> 99,4 %, atascos
+    #   1,34 -> 1,06, reversas 16+ 2,4 -> 1,7 %, rama izq 97 -> 99 %, der 38 -> 45 %; con verde 97,2 -> 99,5 %; duro
+    #   95,1 -> 97,9 %. Empeora: +1 % de pasos (1092 -> 1103). Ver INFORME_DESKTOP.md. Va con la V de
+    #   bifurcacion_decidida.PARAMETROS (acercar_cm 31, busca 1, umbral 0,351). El anterior: "predictivo 01dic manana".
+    # (01/12/2026 ~17:40, laptop) la usuaria pidió desactivar el J27 y probar sin él: vuelve el D2 como activo.
+    # (~21:30) se probó con deriv_reset=1 (v17); la usuaria pidió volver a la v16 (~21:45): sin deriv_reset.
+    "predictivo": dict(u_e=0.195, umbral=0.349, kd=0.769, busqueda=5, pasos_agudo=3, pasos_tope=6, hueco=1, voltear=9, prep=1, prep_max=2, escalar=5, rev_fuerte=1, girar_fuerte=8, max_reversa=15, salir_otro=4, max_girar=43, min_reversa=0, min_girar=1, extra_reversa=0, salir_girar=2, lado_visto=2, otro_e=0.279, girar_visto=7, lado_cruce=0.213, atras_recto=0, pulso_e=0.6, pulso_n=3, contra_de=0.146, inercia=0, inercia_ad=0, ver_min=0.225, pico_min=0.281, escalar_crece=2, lado_ultimo=0.241, ciclo_seguir=3),   # en pasos de 50 ms
+    "predictivo D2": dict(u_e=0.195, umbral=0.349, kd=0.769, busqueda=5, pasos_agudo=3, pasos_tope=6, hueco=1, voltear=9, prep=1, prep_max=2, escalar=5, rev_fuerte=1, girar_fuerte=8, max_reversa=15, salir_otro=4, max_girar=43, min_reversa=0, min_girar=1, extra_reversa=0, salir_girar=2, lado_visto=2, otro_e=0.279, girar_visto=7, lado_cruce=0.213, atras_recto=0, pulso_e=0.6, pulso_n=3, contra_de=0.146, inercia=0, inercia_ad=0, ver_min=0.225, pico_min=0.281, escalar_crece=2, lado_ultimo=0.241, ciclo_seguir=3),   # en pasos de 50 ms
+    # (01/12/2026 ~17:00, DESKTOP, entrenamiento J en el simulador RECALIBRADO con las corridas #10-#12; V v10 congelada)
+    # candidato para PRUEBA A/B en la pista, NO activo: atascos -22 % (5,85 -> 4,55 por vuelta), completa 92,1 -> 94,3 %,
+    # 3 % más rápido, rama izq/der 95/88 -> 97/89 %; empeora: cruces bruscos +7-10 %, reversas 16+ con verde 3,5 -> 3,7 %.
+    # Ver INFORME_DESKTOP.md. Para probarlo: VARIANTES["predictivo"] = VARIANTES["predictivo J27"] (busqueda sigue en 5).
+    "predictivo J27": dict(u_e=0.163, umbral=0.25, kd=0.769, busqueda=5, pasos_agudo=3, pasos_tope=5, hueco=1, voltear=14, prep=2, prep_max=3, escalar=5, rev_fuerte=0, girar_fuerte=8, max_reversa=15, salir_otro=4, max_girar=46, min_reversa=0, min_girar=1, extra_reversa=0, salir_girar=2, lado_visto=2, otro_e=0.33, girar_visto=8, lado_cruce=0.195, atras_recto=0, pulso_e=0.585, pulso_n=3, contra_de=0.133, inercia=0, inercia_ad=0, ver_min=0.286, pico_min=0.281, escalar_crece=1, lado_ultimo=0.227, ciclo_seguir=3),   # en pasos de 50 ms
+    "predictivo 01dic manana": dict(u_e=0.204, umbral=0.361, kd=0.8, busqueda=5, pasos_agudo=2, pasos_tope=5, hueco=3, voltear=9, prep=2, prep_max=1, escalar=4, rev_fuerte=3, girar_fuerte=9, max_reversa=15, salir_otro=1, max_girar=44, min_reversa=2, min_girar=1, extra_reversa=0, salir_girar=1, lado_visto=0, otro_e=0.289, girar_visto=5, lado_cruce=0.207, atras_recto=0, inercia=0, inercia_ad=0, pulso_e=1.01, pulso_n=2, contra_de=0.137, ver_min=0.386, pico_min=0.247, escalar_crece=2, lado_ultimo=0.153),   # el de antes del D2 del desktop (en pasos de 50 ms)
+    #   (22:05) lado_ultimo 0,15: en 1944 pérdidas reales acierta el lado 88 % (antes 80 %); simulador igual
+    #   (22:10) ver_min 0,464 -> 0,3: con la calibración actual la reversa no daba la cinta por vista y llegaba a
+    #   los 16 pasos en plena recta. Simulador igual o mejor. (Y en el ESP32 avance/reversa 120 -> 110: 93 -> 98 %)
+    #   (22:12) en la recta zigzagueaba cada vez más (cinta de un sensor al otro cada 0,3 s, giro siempre al tope)
+    #   hasta salirse: ahora al SEGUIR la cinta el giro es SIEMPRE en pulsos (1 de cada 2 pasos) y kd 0,43 -> 0,8
+    #   (suelta antes cuando la cinta ya vuelve). Las maniobras con la cinta perdida siguen al tope. Simulador 98-99 %.
+    # el de la ronda 4 + ajustes del 30/11 en la noche (antes del entrenamiento realista)
+    "predictivo ronda4": dict(u_e=0.221, umbral=0.44, kd=0.8, busqueda=6, pasos_agudo=1, pasos_tope=4, hueco=3, voltear=8, prep=2, prep_max=1, escalar=4, rev_fuerte=2, girar_fuerte=7, max_reversa=16, salir_otro=3, max_girar=40, min_reversa=2, min_girar=2, extra_reversa=0, salir_girar=1, lado_visto=0, otro_e=0.289, girar_visto=6, lado_cruce=0.214, atras_recto=1, inercia=0, inercia_ad=0, pulso_e=1.01, pulso_n=2, contra_de=0.167, ver_min=0.3, pico_min=0.247, escalar_crece=2, lado_ultimo=0.15),   # en pasos de 50 ms
+    # el de antes de la ronda 4
+    "predictivo ronda3": dict(u_e=0.178, umbral=0.413, kd=0.242, busqueda=7, pasos_agudo=1, pasos_tope=0, hueco=1, voltear=23, prep=0, prep_max=6, escalar=2, rev_fuerte=6, girar_fuerte=8, max_reversa=39, salir_otro=3, max_girar=35, min_reversa=0, min_girar=2, extra_reversa=0, salir_girar=1, lado_visto=2, otro_e=0.048, girar_visto=2, lado_cruce=0.146, atras_recto=0, inercia=4, inercia_ad=0, ver_min=0.3, pico_min=0.15),   # en pasos de 50 ms
+    # el de antes del re-entrenamiento (30/11/2026 mediodía), por si hay que volver
+    "predictivo 30nov": dict(u_e=0.23, umbral=0.458, kd=0.31, busqueda=5, pasos_agudo=1, pasos_tope=0, hueco=1, voltear=20, prep=1, prep_max=5, escalar=3, rev_fuerte=6, girar_fuerte=4, max_reversa=38, salir_otro=2, max_girar=36, min_reversa=2, min_girar=1, extra_reversa=1, salir_girar=1, lado_visto=1, otro_e=0.10, girar_visto=3, lado_cruce=0.10),
     # el predictivo sin preparar la dirección (la versión de la primera ronda, en cm); mejor a 0,2 m/s
     "sin preparar": dict(busqueda_cm=6, pasos_agudo_cm=3, pasos_tope_cm=4, hueco_cm=4, voltear_cm=6),
     # el predictivo sin cambiar de lado (para ver qué aporta esa salvaguarda)

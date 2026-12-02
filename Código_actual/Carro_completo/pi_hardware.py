@@ -46,6 +46,9 @@ class ESP:
         import serial                                    # pip install pyserial
         self.puerto = puerto or buscar_puerto()
         self.ser = serial.Serial(self.puerto, baudios, timeout=0.1)
+        # (01/12/2026) el ESP32 se quedó COLGADO tras una corrida y abrir el puerto ya no lo reiniciaba (no mandaba
+        # nada): reiniciarlo siempre a propósito con el pulso en EN (RTS). Arranca y manda lecturas en ~0,2 s.
+        self.reiniciar_esp()
         time.sleep(3.0)                                  # el ESP se reinicia al abrir el puerto (en la Pi tarda más)
         self.ser.reset_input_buffer()
         self._cond = threading.Condition()
@@ -77,12 +80,21 @@ class ESP:
                 except ValueError:
                     continue
                 with self._cond:
-                    self.crudo = (valores[0], valores[1]); self.t_lectura = time.time(); self.n += 1
+                    self.crudo = (valores[0], valores[1]); self.t_lectura = time.monotonic(); self.n += 1
                     if len(valores) >= 6:
                         self.color = valores[2]; self.contadores = tuple(valores[3:6])
                     if len(valores) == 7:
                         self.amarillos = valores[6]
                     self._cond.notify_all()
+
+    def reiniciar_esp(self):
+        """Reinicia el ESP32 con el pulso de la placa (DTR suelto = GPIO0 alto, RTS = EN abajo 0,1 s).
+        Arranca normal (no en modo de carga) y vuelve a mandar lecturas en ~0,2 s, con los motores frenados."""
+        try:
+            self.ser.dtr = False
+            self.ser.rts = True; time.sleep(0.1); self.ser.rts = False
+        except Exception:
+            pass
 
     def esperar_lectura(self, timeout=C.SIN_LECTURAS_SEG):
         """Espera la siguiente lectura nueva. Devuelve (izq, der) crudos o None si no llegó."""

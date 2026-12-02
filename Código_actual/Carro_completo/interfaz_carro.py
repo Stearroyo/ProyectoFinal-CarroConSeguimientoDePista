@@ -423,13 +423,13 @@ class VentanaCalibrarColor:
         ser.reset_input_buffer()
         self.mensajes.put(("conectado", ser.port))
         ser.write(b"K,L\n")
-        self._pedir_tabla_en = time.time() + 1.5     # si no contesta, se vuelve a pedir
+        self._pedir_tabla_en = time.monotonic() + 1.5     # si no contesta, se vuelve a pedir
         while self.vivo:
             try:
                 ser.write((self.ordenes.get_nowait() + "\n").encode())
             except queue.Empty:
                 pass
-            if self._pedir_tabla_en and time.time() > self._pedir_tabla_en:
+            if self._pedir_tabla_en and time.monotonic() > self._pedir_tabla_en:
                 self._pedir_tabla_en = None
                 if not self.valores:
                     ser.write(b"K,L\n")
@@ -609,7 +609,7 @@ class VentanaCalibrarCinta:
             if c is None:
                 continue
             self.ultimo = c
-            if self.fase and time.time() < self.fin:
+            if self.fase and time.monotonic() < self.fin:
                 self.datos.append(c)
         self.esp.cerrar()
 
@@ -631,7 +631,7 @@ class VentanaCalibrarCinta:
                     self.lbl[i].config(text=f"{crudo:4d} (crudo)")
                 self.barras[i]["value"] = x
         if self.fase:
-            falta = self.fin - time.time()
+            falta = self.fin - time.monotonic()
             if falta > 0:
                 que = {"blanco": "Midiendo blanco", "negro": "Midiendo negro (no lo muevas)"}.get(
                     self.fase, "Muevelo de lado a lado")
@@ -641,7 +641,7 @@ class VentanaCalibrarCinta:
         self.v.after(100, self._refrescar)
 
     def _empezar(self, fase, segundos):
-        self.fase = fase; self.datos = []; self.fin = time.time() + segundos
+        self.fase = fase; self.datos = []; self.fin = time.monotonic() + segundos
         self.btn_blanco.config(state="disabled"); self.btn_barrido.config(state="disabled")
         self.btn_negro.config(state="disabled")
 
@@ -795,8 +795,8 @@ class VentanaAjustes:
                 recibidas = 0
                 for intento in range(2):              # si recien se conecto, el ESP32 puede no escuchar todavia
                     c.enviar_texto(orden)
-                    fin = time.time() + 1.5
-                    while recibidas < esperadas and time.time() < fin:
+                    fin = time.monotonic() + 1.5
+                    while recibidas < esperadas and time.monotonic() < fin:
                         try:
                             linea = c.mensajes.pop(0)
                         except IndexError:
@@ -957,7 +957,8 @@ def actualizar_interfaz():
     if "izq" in e:
         barras["Sensor izq"]["value"] = e["izq"]
         barras["Sensor der"]["value"] = e["der"]
-        var_linea.set(f"t {e.get('t', 0):5.1f} s\n{e.get('accion', '')}"
+        corrida = f"Corrida #{e['corrida']}   " if e.get("corrida") else ""
+        var_linea.set(f"{corrida}t {e.get('t', 0):5.1f} s\n{e.get('accion', '')}"
                       f"{'  PERDIDA' if e.get('perdida') else ''}")
         color = e.get("color", "?")
         var_color.set("(nada)" if color in NADA else color)

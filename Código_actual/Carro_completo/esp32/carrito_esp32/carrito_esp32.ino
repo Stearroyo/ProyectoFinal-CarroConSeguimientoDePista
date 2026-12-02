@@ -221,27 +221,43 @@ float distanciaTono(float r1, float g1, float b1, float r2, float g2, float b2) 
 }
 
 // Devuelve I_BLANCO ("nada": piso, negro o cualquier gris) o I_ROJO / I_VERDE / I_AZUL / I_AMARILLO.
+// CLASIFICACIÓN POR MEZCLA (30/11/2026). El sensor ve una zona del tamaño de una moneda: en la orilla de una
+// marca ve PARTE color y PARTE piso. Rojo + blanco tiene casi la misma proporción R:G:B que el amarillo, así
+// que comparando solo el tono las orillas del rojo salían AMARILLO. Ahora, para cada color, se busca la mejor
+// mezcla  lectura ~ p * color + q * blanco  (mínimos cuadrados, todo relativo al blanco calibrado, así no
+// importa el brillo) y se elige el color que mejor explica la lectura. Cuenta solo si la parte de color es
+// al menos ALFA_MIN; si no, es piso ("blanco"). En una simulación con la calibración real: la orilla del rojo
+// (60-70 % rojo) da ROJO (antes AMARILLO) y nunca confunde un color con otro (si duda, dice blanco).
+const float ALFA_MIN = 0.35;            // fracción mínima de color en la mezcla para contarlo
+const float RESIDUO_MAX = 0.06;         // error relativo máximo de la mezcla
 int clasificar(float r, float g, float b) {
-  const int candidatos[] = {I_BLANCO, I_ROJO, I_VERDE, I_AZUL, I_AMARILLO};
-  int mejor = I_BLANCO; float menor = 1e12;
-  for (int k = 0; k < 5; k++) {
+  float m[3] = {r / refs[I_BLANCO].r, g / refs[I_BLANCO].g, b / refs[I_BLANCO].b};
+  float mm = m[0] * m[0] + m[1] * m[1] + m[2] * m[2];
+  if (mm <= 0) return I_BLANCO;
+  const int candidatos[] = {I_ROJO, I_VERDE, I_AZUL, I_AMARILLO};
+  int mejor = I_BLANCO; float menor = 1e9, alfaMejor = 0;
+  for (int k = 0; k < 4; k++) {
     int i = candidatos[k];
-    float d = distanciaTono(r, g, b, refs[i].r, refs[i].g, refs[i].b);
-    if (i == colorEstable) d *= 0.6;           // histéresis
-    if (d < menor) { menor = d; mejor = i; }
+    float c[3] = {refs[i].r / refs[I_BLANCO].r, refs[i].g / refs[I_BLANCO].g, refs[i].b / refs[I_BLANCO].b};
+    float a11 = c[0] * c[0] + c[1] * c[1] + c[2] * c[2], a12 = c[0] + c[1] + c[2], a22 = 3.0;
+    float b1 = c[0] * m[0] + c[1] * m[1] + c[2] * m[2], b2 = m[0] + m[1] + m[2];
+    float det = a11 * a22 - a12 * a12;
+    if (fabsf(det) < 1e-9) continue;
+    float p = (b1 * a22 - a12 * b2) / det, q = (a11 * b2 - a12 * b1) / det;
+    if (p < 0) { p = 0; q = b2 / 3.0; }
+    if (q < 0) { q = 0; p = b1 / a11; }
+    float res = 0;
+    for (int j = 0; j < 3; j++) { float e = m[j] - (p * c[j] + q); res += e * e; }
+    res /= mm;
+    float parteColor = p * a12 / 3.0;
+    float alfa = parteColor / fmaxf(1e-9, parteColor + q);
+    if (i == colorEstable) res *= 0.7;         // histéresis
+    if (res < menor) { menor = res; mejor = i; alfaMejor = alfa; }
   }
-  // Tiene que ser un color CLARO: su tono tiene que alejarse del piso al menos el 25 % de lo que se aleja el
-  // color calibrado. Un piso de otro tono (madera, mesa, sombra) o un borde de marca no cuentan (29/11/2026:
-  // detectaba rojo donde no había ninguna marca).
-  if (mejor != I_BLANCO) {
-    float alejado = distanciaTono(r, g, b, refs[I_BLANCO].r, refs[I_BLANCO].g, refs[I_BLANCO].b);
-    float alejadoRef = distanciaTono(refs[mejor].r, refs[mejor].g, refs[mejor].b,
-                                     refs[I_BLANCO].r, refs[I_BLANCO].g, refs[I_BLANCO].b);
-    if (alejado < 0.25 * alejadoRef) mejor = I_BLANCO;   // verde tapando el 85 %: 33 %, pasa
-  }
+  float alfaMin = (mejor == colorEstable) ? ALFA_MIN * 0.7 : ALFA_MIN;
+  if (mejor == I_BLANCO || alfaMejor < alfaMin || menor > RESIDUO_MAX) return I_BLANCO;
   return mejor;
 }
-
 void actualizarColor() {
   float r = leerFiltro(LOW, LOW), g = leerFiltro(HIGH, HIGH), b = leerFiltro(LOW, HIGH);
   if (r == 0 || g == 0 || b == 0) return;      // sensor sin respuesta

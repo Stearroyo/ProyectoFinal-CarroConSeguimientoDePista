@@ -67,7 +67,9 @@ BIF_ANTICIPO = 0.15          # la "cámara" avisa cuando la bifurcación está a
 # Pasos que el conductor predictivo sigue ADELANTE buscando la cinta cuando la pierde yendo derecho, en el
 # modo Raspberry (pi_conducir.py). El optimizado es 5 (~10 cm), pero en la pista real se pasaba 10-15 cm de
 # las intersecciones (29/11/2026). Con 2: en el simulador completa 84 % en vez de 88 %, pero frena antes.
-BUSQUEDA_PI = 2
+# (30/11/2026) 2 -> 7: el conductor re-entrenado en la copia de la pista real (optimizar_pista_real.py) busca
+# 7 pasos adelante antes de retroceder; con 2 retrocedía en plena recta.
+BUSQUEDA_PI = 5    # (01/12/2026, entrenamiento realista de la noche) antes 6
 BIF_SEG = 2.0                # cuánto dura la maniobra de elegir rama, s
 
 OFF_MAX = 0.12           # distancia máxima permitida entre sensores y línea, m
@@ -107,8 +109,15 @@ SERVO_CENTRO_GRADOS = 0    # corrección si con "centro" las ruedas no quedan re
 SERVO_INVERTIDO = False    # True si "izquierda" gira las ruedas a la derecha
 
 # Seguridad en el carro real
-PARO_SIN_LINEA_SEG = 5.0   # se detiene si pasa este tiempo sin ver la línea
-TIEMPO_MAX_SEG = 120.0     # duración máxima de una corrida
+# (30/11/2026, observado en la pista: "primero hace la reversa y después la dirección, se queda pegado") al
+# cambiar entre adelante y reversa CON cambio de lado de las ruedas, frenar ESPERA_GIRO pasos con las ruedas ya
+# giradas hacia el lado nuevo (la dirección tarda ~0,15 s en llegar al tope) y después arrancar. Reemplaza la
+# regla `inercia` del conductor (que dejaba las ruedas 4 pasos del lado viejo). 0 = como antes.
+ESPERA_GIRO = 2   # (01/12/2026) el entrenamiento realista: 2 pasos (0,1 s) mejor que 3 y que 5; sin pausa, mucho peor
+AJUSTE_LUZ = False         # True = la lectura se ajusta sola a la luz (luz.py). Apagado: en los registros reales
+                           # del 30/11 el negro dinámico bajaba sin que cambiara la luz (los sensores siguen el borde)
+PARO_SIN_LINEA_SEG = 12.0  # se detiene si pasa este tiempo sin ver la línea (antes 5; 30/11/2026)
+TIEMPO_MAX_SEG = 0         # duración máxima de una corrida; 0 = sin límite, se para con "Detener" (30/11/2026)
 SIN_LECTURAS_SEG = 0.5     # se detiene si el ESP deja de mandar lecturas
 
 ARCHIVO_CALIBRACION = "calibracion.json"

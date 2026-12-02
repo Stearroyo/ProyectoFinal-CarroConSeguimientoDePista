@@ -44,7 +44,7 @@ RETROCEDER_SEG = 3.0      # lo pide el proyecto
 # desde que TERMINA la acción). Al retroceder el sensor vuelve a pasar por la marca y luego la cruza otra
 # vez hacia adelante; en la bifurcación, las idas y vueltas también. Mientras dura una acción (frenar,
 # retroceder) o la maniobra de la bifurcación no se hace caso a ningún color.
-ENFRIAR_SEG = {"AMARILLO": 6.0, "ROJO": 5.0, "VERDE": 8.0, "AZUL": 5.0}   # amarillo: +2 s de la maniobra
+ENFRIAR_SEG = {"AMARILLO": 6.0, "ROJO": 15.0, "VERDE": 8.0, "AZUL": 5.0}   # amarillo: +2 s de la maniobra
 
 # Si la respuesta (o la acción) elige una rama: True = la maniobra de bifurcación empieza
 # enseguida (la marca de color está justo antes de la V). False = se guarda y se usa
