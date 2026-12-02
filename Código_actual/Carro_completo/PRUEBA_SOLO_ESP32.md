@@ -30,7 +30,7 @@ Si se alimenta solo por el USB, el cable tiene que alcanzar: llevar la laptop de
 - `c` cambia entre **PREDICTIVO** y la **REGLA** simple, para comparar en la misma pista.
 - `+` / `-` cambian la velocidad (PWM de 10 en 10; empieza en 120, con 80 no avanza).
 - `l` activa el **registro paso a paso** (tiempo, sensores, acción, modo). Al terminar, copiar todo lo del
-  Monitor Serie a un archivo de texto y pasárselo a Claude para ver dónde falla.
+  Monitor Serie a un archivo de texto y revisarlo para ver dónde falla.
 
 Para cada pista anotar: ¿la completó?, tiempo, % en reversa, y si se salió, en qué parte (esquina de 45°,
 de 90°, curva, recta...). Una foto de la pista ayuda mucho.

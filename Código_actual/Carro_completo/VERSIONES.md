@@ -1,6 +1,6 @@
 # Versiones y funcionalidades del carrito
 
-> **Regla para los dos Claude (laptop y desktop):** trabajar SIEMPRE sobre la última versión de `main` (`git pull`
+> **Regla de trabajo:** trabajar SIEMPRE sobre la última versión de `main` (`git pull`
 > antes de empezar; nunca copiar archivos viejos encima). Antes de cada commit/push, y antes de subir a la Pi:
 >
 > ```powershell
@@ -11,7 +11,25 @@
 > Si se cambia una funcionalidad a propósito (con permiso de la usuaria), se actualizan esta tabla y
 > `verificar_funciones.py` en el MISMO commit, y se agrega una fila al historial.
 
-## ⭐ Último código probado: **versión estable**
+## ⭐ Versión de la entrega final
+
+Es el código que corre en el carro para la entrega final. Parte de la versión estable y le agrega:
+
+- **Bifurcación a la derecha con reversa corta** (`bifurcacion_decidida.PARAMETROS_REVERSA_CORTA`): ~13 cm de reversa con
+  la nariz hacia la derecha (tope de 18 pasos desde el amarillo), avanza a la derecha hasta tocar la línea y sigue la
+  línea normal. Umbral de la V 0,25, para que vea la cinta aunque cambie la luz.
+- **Cambiar velocidad dura 3 s** y vuelve sola a la velocidad 1 (`config_colores.CAMBIO_VELOCIDAD_SEG`).
+- **Velocidad 2 evidente** (`pi_conducir.V2_TODO_AVANCE`): mientras dura, todo avance (recto o girando) va al PWM de
+  `v2`. La Pi sube temporalmente el ajuste `v1` del ESP32 al valor de `v2` y lo devuelve al terminar. Si una corrida
+  se corta, se restaura al empezar la siguiente.
+- **La reversa de 3 s termina con la cinta centrada** (`retroceso_camino.FIN_CENTRADA`): si al terminar no la ve
+  centrada, avanza hacia donde la vio hasta centrarla (máx. 20 pasos). Sirve para cualquier color con "retroceder".
+- **Interfaz:** número de corrida y aviso grande "VELOCIDAD 2".
+
+Ajustes del ESP32 con los que se probó: v1 100, v2 175, vr 100, rl 100, ip 170, im 60. **Antes de usarlo en un lugar
+nuevo, calibrar la cinta y los colores con la luz de ese lugar.**
+
+## Versión estable (la anterior)
 
 Es la última versión probada en la pista: hace el circuito completo, cuenta los colores y elige la rama pedida en la
 bifurcación. Si el carro se queda pegado, revisar primero las pilas AA de los motores (por debajo de ~6 V les falta fuerza).
@@ -30,6 +48,9 @@ reversa seguidos** (`VERDE_MODO = "camino"`) y protección contra bloqueos (F2h)
 | F2c | v15: la reversa del verde son **3 s SEGUIDOS deshaciendo el camino** por donde vino (`VERDE_MODO = "camino"`, `retroceso_camino.RetrocesoCamino`); el modo anterior (`"retroceso"`: vuelve al último negro si pasa la cinta) sigue disponible | `pi_conducir.VERDE_MODO`, `RetrocesoCamino`, `RetrocesoVerde` | "Que vuelva al último lugar negro" (corrida 10:33) | 01/12 |
 | F3 | Conductor **D2** (v13: el J27 desactivado a pedido, queda en `VARIANTES["predictivo J27"]`), **tope de reversa 15**, `inercia = 0` en la Pi, pausa de giro `ESPERA_GIRO = 2` | `conductor_predictivo.VARIANTES["predictivo"]`, `config_carro` | "Tiene que haber un límite en esa reversa"; "primero las ruedas y después el movimiento" | 01/12 |
 | F4 | **V v2 afinada** con la geometría MEDIDA (`acercar_cm = 0`): al contar el amarillo los sensores ya están dentro de la V. **V forzada K** (v18 = v16: el límite literal `PARAMETROS_K_FRENO` de la v17 quedó sin activar a pedido de la usuaria) | `bifurcacion_decidida.PARAMETROS` | Derecha 3 % con la v3 → 90,6 % (v9) → 96 % (v10) en el simulador | 01/12 |
+| F2i | Cambiar velocidad dura 3 s y vuelve sola a la 1 | `config_colores.CAMBIO_VELOCIDAD_SEG` | Pedido | — |
+| F2j | La reversa de 3 s termina con la cinta centrada | `retroceso_camino.FIN_CENTRADA` | Se perdía al terminar la reversa en una diagonal | — |
+| F4d | Bifurcación a la derecha con reversa corta y umbral 0,25 | `bifurcacion_decidida.PARAMETROS_REVERSA_CORTA` | Pedido; la luz del día dejaba la cinta bajo el umbral | — |
 | F5a | Si el ESP32 deja de mandar lecturas: **pulso de reinicio** y espera 1 s antes de parar | `pi_hardware.ESP.reiniciar_esp`, `ESPERA_REINICIO_SEG` | El ESP32 se quedó colgado (corrida 08:44) | 01/12 |
 | F5i | Los tiempos se miden con **`time.monotonic()`** (no saltan si la Pi sincroniza la hora por internet) | `pi_conducir`, `pi_hardware`, `interfaz_carro` | La corrida #11 se paró por un "12 s sin línea" falso: el reloj saltó 33 min | 01/12 |
 | F5b | Sin límite de tiempo (se para con Detener); para tras **12 s** sin línea | `config_carro` | Pedido | 30/11 |
@@ -64,4 +85,5 @@ Lo que NO hay que reintentar (empeora en el simulador): `ciclo_seguir > 3`, `des
 | v16 | 01/12 ~20:45 | laptop | Arreglo del bloqueo de la corrida #26 (se pegó en la reversa lenta del verde y el empujón nunca se ejecutaba): F2h | `8966a89` |
 | v17 | 01/12 ~21:30 | desktop + laptop | Prueba elegida por la usuaria: V con límite literal de reversa (`PARAMETROS_K_FRENO`) y `deriv_reset=1` en el conductor (arregla el giro a la izquierda de la V1 de la #23). En el simulador el límite sale peor: decide la pista | `75b87b6` |
 | v18 | 01/12 ~21:45 | laptop | La usuaria pidió volver a la versión anterior: V = K (sin el límite literal) y conductor D2 sin `deriv_reset` (= v16) | v18 |
-| **Versión estable ⭐** | — | laptop | **Detector de PEGADO con la calibración: quita los frenazos falsos en rectas (corrida #32) y sigue detectando los pegues reales (#26)** | este commit |
+| Versión estable | — | laptop | **Detector de PEGADO con la calibración: quita los frenazos falsos en rectas (corrida #32) y sigue detectando los pegues reales (#26)** | este commit |
+| **Versión de la entrega final ⭐** | — | — | Bifurcación a la derecha con reversa corta, cambiar velocidad de 3 s con velocidad 2 en todo avance, reversa que termina con la cinta centrada, aviso de velocidad en la interfaz | este commit |

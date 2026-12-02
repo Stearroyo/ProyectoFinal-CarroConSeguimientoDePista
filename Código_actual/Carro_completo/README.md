@@ -1,10 +1,10 @@
 # Carrito seguidor de línea (Raspberry Pi 5 + ESP32)
 
-> **Versión estable: el último código probado en la pista.**
+> **Versión de la entrega final: el último código probado en la pista.**
 > Sigue la pista completa, cuenta los colores (rojo, verde, azul; amarillo = bifurcación) y elige la rama pedida.
 > Qué hace y qué no se puede perder: ver **`VERSIONES.md`** (tabla de funcionalidades e historial). Antes de cambiar algo,
-> correr `py verificar_funciones.py` (tiene que decir `TODO OK`). Configuración del ESP32 usada: avance y reversa PWM 110,
-> velocidad 2 PWM 125, reversa lenta (verde) PWM 100, impulso de arranque 170 durante 60 ms. Con pilas AA de los motores por
+> correr `py verificar_funciones.py` (tiene que decir `TODO OK`). Configuración del ESP32 usada: avance PWM 100, reversa PWM 100,
+> velocidad 2 PWM 175, reversa lenta PWM 100, impulso de arranque 170 durante 60 ms. Calibrar cinta y colores en el lugar. Con pilas AA de los motores por
 > debajo de ~6 V el carro se queda pegado: cambiar las pilas.
 
 Software del carro: firmware del ESP32, programas e interfaz de la Raspberry Pi, y un simulador

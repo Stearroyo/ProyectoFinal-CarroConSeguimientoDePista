@@ -39,6 +39,9 @@ ACCION_AMARILLO = "elegir_rama"
 
 FRENAR_SEG = 10.0         # lo pide el proyecto
 RETROCEDER_SEG = 3.0      # lo pide el proyecto
+# (02/12/2026, pedido de la usuaria) "cambiar velocidad" pone la velocidad 2 solo por estos segundos y después vuelve
+# sola a la 1. 0 = se queda en la 2 hasta el próximo color que cambie la velocidad (como antes).
+CAMBIO_VELOCIDAD_SEG = 3.0
 
 # ENFRIAMIENTO: después de hacer la acción de un color, ese MISMO color se ignora estos segundos (contados
 # desde que TERMINA la acción). Al retroceder el sensor vuelve a pasar por la marca y luego la cruza otra

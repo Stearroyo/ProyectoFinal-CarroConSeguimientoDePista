@@ -131,6 +131,43 @@ EMPUJE_PASOS = 3
 # antes de una curva llegaba a PWM 175, se pasaba de largo y se perdía)
 V2_PASOS = 6
 V2_ERROR = 0.15            # (01/12/2026: 0,25 -> 0,15) en velocidad 2 se pasaba de las curvas: baja antes
+# (02/12/2026, pedido de la usuaria: "que el cambio de velocidad sea más evidente") En las corridas #70-#74 la velocidad
+# 2 NUNCA se aplicó: el carro no llegaba a V2_PASOS pasos rectos seguidos (máx. 2-4 por el zigzag), y el ESP32 solo usa
+# v2 con las ruedas RECTAS. V2_TODO_AVANCE = True: mientras dure la velocidad 2, la Pi sube TEMPORALMENTE el ajuste v1 del
+# ESP32 al valor de v2 (todo avance, recto o girando, va a esa velocidad) y al terminar lo devuelve. Por si la corrida se
+# corta a la mitad, el v1 original queda en registros/v1_normal.txt y se restaura al empezar la siguiente corrida.
+# False = como antes (solo en rectas).
+V2_TODO_AVANCE = True
+ARCHIVO_V1_NORMAL = os.path.join(C.CARPETA_REGISTROS, "v1_normal.txt")
+
+
+def _ajuste_esp(esp, clave):
+    """Último valor del ajuste `clave` que respondió el ESP32 (A,<clave>,<valor>,...), o None."""
+    for m in reversed(list(getattr(esp, "mensajes", []))):
+        partes = m.split(",")
+        if len(partes) >= 3 and partes[0] == "A" and partes[1] == clave:
+            try:
+                return int(partes[2])
+            except ValueError:
+                return None
+    return None
+
+
+def restaurar_v1(esp):
+    """Si una corrida anterior quedó con el v1 subido (se cortó en plena velocidad 2), lo devuelve."""
+    try:
+        with open(ARCHIVO_V1_NORMAL) as f:
+            v1 = int(f.read().strip())
+    except (OSError, ValueError):
+        return None
+    esp.enviar_texto(f"A,v1,{v1}")
+    try:
+        os.remove(ARCHIVO_V1_NORMAL)
+    except OSError:
+        pass
+    return v1
+
+
 V2_FRENO = 0               # pasos de freno al bajar de la 2 a la 1 (apagado: al volver a arrancar el ESP32 da el impulso
                            # de arranque, PWM 170 > la velocidad 2, y anula el freno)
 RETRO_PERDIDA = 24          # acción retroceder (verde): pasos sin cinta antes de terminarla (1,2 s; antes 8:
@@ -250,6 +287,7 @@ def correr(a, interfaz=None, estado=None):
     global esp_actual
     esp_actual = None if a.simulado else esp
     if not a.simulado:
+        restaurar_v1(esp)                         # (02/12) por si la corrida anterior se cortó en la velocidad 2
         esp.enviar_texto("A,L")                   # los ajustes del ESP32 quedan en el resumen de la corrida
     if interfaz is None:
         if a.simulado and a.colores_sim:
@@ -276,6 +314,8 @@ def correr(a, interfaz=None, estado=None):
     pasos = 0; reversa = 0; sin_linea_desde = None; motivo = "Ctrl+C"
     rama_elegida = 1 if a.rama == "izq" else -1
     velocidad = 1
+    velocidad_hasta = None                        # la velocidad 2 dura CC.CAMBIO_VELOCIDAD_SEG
+    v1_temporal = None                            # V2_TODO_AVANCE: el v1 original mientras está subido
     eventos = []                                  # (t, texto) para el resumen
     cuenta_acciones = {}
     forzada = None; forzada_hasta = 0.0           # acción forzada por un color (frenar / retroceder)
@@ -310,7 +350,8 @@ def correr(a, interfaz=None, estado=None):
     def aplicar(respuesta):
         """Hace lo que se decidió (por config_colores.py, la interfaz o el teclado).
         Devuelve un motivo si hay que terminar la corrida."""
-        nonlocal rama_elegida, velocidad, forzada, forzada_hasta, v2_activa, n_recto_v2, retro, retro_rapida
+        nonlocal rama_elegida, velocidad, forzada, forzada_hasta, v2_activa, n_recto_v2, retro, retro_rapida, velocidad_hasta
+        nonlocal v1_temporal
         t = reloj()
         if respuesta in ("izq", "der", "rama"):
             if respuesta != "rama":                 # "rama" = la que ya estaba elegida
@@ -328,6 +369,27 @@ def correr(a, interfaz=None, estado=None):
         elif respuesta in ("velocidad", "v1", "v2"):
             velocidad = (3 - velocidad) if respuesta == "velocidad" else int(respuesta[1])
             esp.velocidad(1); v2_activa = False; n_recto_v2 = 0   # la 2 la pone el ciclo, solo en recta
+            seg2 = getattr(CC, "CAMBIO_VELOCIDAD_SEG", 0)
+            velocidad_hasta = (t + seg2) if (velocidad == 2 and seg2 > 0) else None
+            if V2_TODO_AVANCE and not a.simulado:
+                if velocidad == 2 and v1_temporal is None:
+                    v1n, v2n = _ajuste_esp(esp, "v1"), _ajuste_esp(esp, "v2")
+                    if v1n is not None and v2n is not None and v2n != v1n:
+                        try:
+                            with open(ARCHIVO_V1_NORMAL, "w") as f:
+                                f.write(str(v1n))
+                        except OSError:
+                            pass
+                        esp.enviar_texto(f"A,v1,{v2n}"); v1_temporal = v1n
+                        eventos.append((round(t, 2), f"velocidad 2: todo avance a PWM {v2n} (v1 normal {v1n})"))
+                    else:
+                        eventos.append((round(t, 2), f"velocidad 2: sin efecto (v1 {v1n}, v2 {v2n})"))
+                elif velocidad == 1 and v1_temporal is not None:
+                    esp.enviar_texto(f"A,v1,{v1_temporal}"); v1_temporal = None
+                    try:
+                        os.remove(ARCHIVO_V1_NORMAL)
+                    except OSError:
+                        pass
             print(f"\n  velocidad {velocidad}" + ("  (OJO: la tabla se entrenó con la velocidad 1)"
                                                   if velocidad == 2 and a.modo == "tabla" else ""))
         elif respuesta == "parar":
@@ -341,6 +403,18 @@ def correr(a, interfaz=None, estado=None):
         perc.reiniciar(*luz.normalizar(crudo))
         while True:
             t = reloj()
+            if velocidad == 2 and velocidad_hasta is not None and t >= velocidad_hasta:   # (02/12) vuelve sola a la 1
+                velocidad = 1; velocidad_hasta = None
+                if v1_temporal is not None:               # V2_TODO_AVANCE: devolver el v1 original
+                    esp.enviar_texto(f"A,v1,{v1_temporal}"); v1_temporal = None
+                    try:
+                        os.remove(ARCHIVO_V1_NORMAL)
+                    except OSError:
+                        pass
+                if v2_activa:
+                    esp.velocidad(1)
+                v2_activa = False; n_recto_v2 = 0
+                eventos.append((round(t, 2), f"velocidad 1 otra vez ({CC.CAMBIO_VELOCIDAD_SEG:g} s después del cambio)"))
             # 1) elegir y ejecutar la acción para este estado
             lenta = False
             if forzada == "frenar" and t < forzada_hasta:
@@ -436,7 +510,7 @@ def correr(a, interfaz=None, estado=None):
                 if d_n != 0:
                     hist_acciones.append((d_n, g_n, False))   # para la reversa del verde por el camino
             # velocidad 2 solo en recta y centrado
-            if velocidad == 2:
+            if velocidad == 2 and not (V2_TODO_AVANCE and v1_temporal is not None):
                 base_c = getattr(conductor, "base", conductor)
                 recto = (not perc.is_lost and abs(perc.e) < V2_ERROR and not girando_quieto and not parar_ahora
                          and ACTIONS[accion][0] > 0 and getattr(base_c, "modo", "seguir") == "seguir"
@@ -591,6 +665,12 @@ def correr(a, interfaz=None, estado=None):
         pass
     finally:
         esp_actual = None
+        if v1_temporal is not None:                 # V2_TODO_AVANCE: nunca dejar el v1 subido
+            try:
+                esp.enviar_texto(f"A,v1,{v1_temporal}"); time.sleep(0.1)
+                os.remove(ARCHIVO_V1_NORMAL)
+            except Exception:
+                pass
         act.cerrar()
         esp.cerrar()
         log.close()
@@ -725,7 +805,7 @@ class RetrocesoVerde:
 def escribir_resumen(ruta_log, a, lineas, eventos, cuenta_acciones, cal, esp, luz=None):
     """Junto al .csv de cada corrida deja <nombre>_resumen.txt: cómo terminó, opciones, calibración,
     ajustes del ESP32, cuántas veces hizo cada acción y los eventos (colores, bifurcaciones).
-    Es para revisarlo después (Claude lo lee por SSH en ~/carrito/registros)."""
+    Es para revisarlo después (se lee por SSH en ~/carrito/registros)."""
     total = max(1, sum(cuenta_acciones.values()))
     ajustes = {}
     for m in list(getattr(esp, "mensajes", [])):

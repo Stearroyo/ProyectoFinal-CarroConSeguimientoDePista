@@ -2,7 +2,7 @@
 
     py verificar_funciones.py        # debe terminar con "TODO OK"; si algo falla, NO publicar ni subir a la Pi
 
-Lo corren los dos Claude (laptop y desktop) antes de cada commit/push y la laptop antes de subir a la Pi.
+Se corre antes de cada commit/push y antes de subir a la Pi.
 Si una funcionalidad cambia A PROPÓSITO (con permiso de la usuaria), se actualiza aquí y en VERSIONES.md en el mismo commit.
 """
 import inspect
@@ -87,7 +87,7 @@ rc = RCam.RetrocesoCamino(hist)
 lect = ([_Perc(True, side=-1)] * 15 + [_Perc(False, -0.4, -1), _Perc(False, 0.9, 1)] + [_Perc(True, side=1)] * 10) * 3
 lect = (lect + [_Perc(True, side=1)] * 60)[:60]
 pasos_v = [rc.paso(p, i, tiempo_acabado=i >= 58) for i, p in enumerate(lect)]
-dados = [x for x in pasos_v if x is not None]
+dados = [x for x in pasos_v[:58] if x is not None]      # los 3 s (después puede buscar adelante: F2j)
 chequeo("F2f la reversa del verde es SEGUIDA: 58 pasos (3 s menos la pausa de giro), todos atrás y lentos, aunque cruce la cinta",
         len(dados) >= 55 and all(P.ACTIONS[x[0]][0] < 0 and x[1] for x in dados), f"{len(dados)} pasos")
 chequeo("F2g el camino deshace el giro (adelante-der -> atrás-der)", P.ACTIONS[dados[0][0]] == (-1, -1), P.ACTIONS[dados[0][0]])
@@ -96,6 +96,14 @@ _fp = inspect.getsource(P)
 chequeo("F2h si se pega en el verde: el empujón va ANTES que la reversa lenta, sigue a la velocidad normal y hay seguro de tiempo",
         _fp.index("elif empuje:") < _fp.index("elif lenta and hasattr(act, \"reversa_lenta\")") and "retro_rapida" in _fp
         and getattr(P, "RETRO_TOPE_SEG", 0) > 0)
+
+rc2 = RCam.RetrocesoCamino(hist)
+fin = [rc2.paso(_Perc(True, side=1), 100 + i, tiempo_acabado=True) for i in range(3)]
+fin_c = rc2.paso(_Perc(False, 0.0), 103, tiempo_acabado=True), rc2.paso(_Perc(False, 0.0), 104, tiempo_acabado=True)
+chequeo("F2j v26: al terminar los 3 s sin la cinta centrada avanza hacia donde la vio y termina al tenerla centrada",
+        RCam.FIN_CENTRADA == 1 and all(x and P.ACTIONS[x[0]] == (1, 1) for x in fin) and fin_c[1] is None)
+chequeo("F2i cambiar velocidad dura 3 s y vuelve sola a la 1 (pedido 02/12)",
+        getattr(CC, "CAMBIO_VELOCIDAD_SEG", 0) == 3.0 and "velocidad_hasta" in inspect.getsource(P))
 
 print("F3. Conductor como corre en la Pi")
 c = crear("predictivo", busqueda=C.BUSQUEDA_PI, inercia=0)
@@ -108,6 +116,9 @@ print("F4. Bifurcación (V medida: al contar el amarillo los sensores ya están 
 chequeo("F4a acercar_cm = 0 (la v3 con 31 cm daba derecha 3 %)", BD.PARAMETROS.get("acercar_cm", 0) == 0, BD.PARAMETROS.get("acercar_cm"))
 chequeo("F4b comprometido = 1", BD.PARAMETROS["comprometido"] == 1)
 chequeo("F4c volver = 0 en la V", BD.PARAMETROS.get("volver", 0) == 0)
+chequeo("F4d v24: V a la derecha con reversa CORTA (pedido de la usuaria): fija, <= 14 pasos atrás, tope 18, umbral 0,25",
+        BD.PARAMETROS.get("fija_der", 0) == 1 and BD.PARAMETROS.get("fija_rev", 99) <= 14
+        and BD.PARAMETROS.get("rev_presupuesto", 0) == 18 and BD.PARAMETROS.get("umbral", 1) <= 0.25)
 
 print("F5. Seguridad y recuperación en la Pi")
 chequeo("F5a reinicio del ESP32 si deja de mandar lecturas", hasattr(H.ESP, "reiniciar_esp") and P.ESPERA_REINICIO_SEG >= 0.5)

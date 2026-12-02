@@ -20,6 +20,7 @@
 # Uso en la Raspberry Pi:   python3 interfaz_carro.py
 # Para probar en la PC sin carro: marcar "Simulador" antes de INICIAR.
 
+import os
 import queue
 import threading
 import time
@@ -101,6 +102,8 @@ var_conductor = tk.StringVar(value="predictivo")
 var_velocidad = tk.IntVar(value=1)
 var_simulador = tk.BooleanVar(value=False)
 var_linea = tk.StringVar(value="")
+var_corrida = tk.StringVar(value="")
+var_vel_aviso = tk.StringVar(value="")
 
 principal = ttk.Frame(root, padding=10)
 principal.pack(fill="both", expand=True)
@@ -110,6 +113,12 @@ barra_superior = ttk.Frame(principal)
 barra_superior.pack(fill="x", pady=(0, 6))
 ttk.Label(barra_superior, text="Comunicacion:", font=("Arial", 10, "bold")).pack(side="left")
 ttk.Label(barra_superior, textvariable=var_estado_com).pack(side="left", padx=(6, 0))
+# (02/12/2026) número de corrida grande y siempre visible, para las pruebas (pedido de la usuaria)
+ttk.Label(barra_superior, textvariable=var_corrida, font=("Arial", 16, "bold"),
+          foreground="#1f4e9c").pack(side="right")
+# (02/12/2026) aviso grande mientras dura la velocidad 2 (para que se note en la presentación)
+ttk.Label(barra_superior, textvariable=var_vel_aviso, font=("Arial", 16, "bold"),
+          foreground="#d35400").pack(side="right", padx=(0, 20))
 
 contenido = ttk.Frame(principal)
 contenido.pack(fill="both", expand=True)
@@ -938,8 +947,38 @@ def cerrar_pregunta():
 
 
 # ---------------- Refresco ----------------
+_ultima_corrida = {"n": None, "t": -10.0}
+
+
+def leer_ultima_corrida():
+    """Última corrida guardada en registros/numero_corrida.txt (la que escribe pi_conducir); se relee cada 1 s."""
+    ahora = time.monotonic()
+    if ahora - _ultima_corrida["t"] >= 1.0:
+        _ultima_corrida["t"] = ahora
+        try:
+            with open(os.path.join(C.CARPETA_REGISTROS, "numero_corrida.txt")) as f:
+                _ultima_corrida["n"] = int(f.read().strip())
+        except (OSError, ValueError):
+            _ultima_corrida["n"] = 0
+    return _ultima_corrida["n"]
+
+
+def actualizar_corrida(e):
+    if e.get("corriendo") and e.get("corrida"):
+        texto = f"Corrida #{e['corrida']}"
+    else:
+        n = leer_ultima_corrida() or 0
+        texto = (f"Última: #{n}   Próxima: #{n + 1}" if n else "Próxima corrida: #1")
+    if var_corrida.get() != texto:
+        var_corrida.set(texto)
+
+
 def actualizar_interfaz():
     e = estado
+    actualizar_corrida(e)
+    aviso = "VELOCIDAD 2" if (e.get("corriendo") and e.get("velocidad") == 2) else ""
+    if var_vel_aviso.get() != aviso:
+        var_vel_aviso.set(aviso)
     if e.get("falla"):
         var_estado_carro.set("ERROR")
         var_estado_com.set("Error")

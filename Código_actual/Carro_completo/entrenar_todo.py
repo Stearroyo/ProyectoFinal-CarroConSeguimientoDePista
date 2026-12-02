@@ -19,7 +19,7 @@ Fases (cada una guarda su resultado, así un corte no pierde todo):
   3. los mejores otra vez, vecinos más finos
   4. validación: finalistas + el ACTUAL x muchas vueltas NUEVAS (+ la versión "dura" del simulador)
 Resultado en resultados_desktop/<fecha>/: RESUMEN.md (tabla) y resultados.json. Hay que hacer commit y push de esa
-carpeta; Claude la revisa en la laptop, la valida con las corridas reales y la sube a la Pi.
+carpeta; se revisa en la laptop, la valida con las corridas reales y la sube a la Pi.
 """
 import argparse
 import json

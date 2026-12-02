@@ -46,7 +46,30 @@ PARAMETROS = dict(buscar_atras=34, reversa=14, giro_reversa=1, avance_min=0, ava
                   acercar_cm=0, volver=0, volver_extra=6, entrar=0, entrar_der=0, atras_extra=0, atras_extra_der=2, acercar_der=0,
                   buscar_atras_der=2, reversa_der=-1, avance_der=-1, atras_tronco=0, atras_tronco_der=-1, atras_tronco_dos=0,
                   reversa_max_cm=0, ventana_ad=0, busca_fin=0, borde_min=0, post_bloqueo=0,
-                  rev_presupuesto=0, post_avance=0, post_forzar=0)
+                  rev_presupuesto=0, post_avance=0, post_forzar=0,
+                  reversa_ver=0, reversa_ver_min=4, reversa_ver_extra=1, busca_ciclos=0, busca_atras_ciclo=6, busca_ciclo_recto=0,
+                  fija_der=0, fija_rev=6, fija_av_min=4, fija_av_max=30, fija_tras=6, fija_si_perdido=0)
+# fija_si_perdido = 1: la maniobra fija solo si al empezar (primer paso tras responder la rama) el carro está PERDIDO (como
+#   en las 5 corridas de la pista #48-#52); si ve la cinta, hace la maniobra normal (la K). 0 = siempre la fija.
+# fija_der (02/12/2026, desktop; IDEA DE LA USUARIA: "por la posición de la curva el carro siempre queda adentro de la V y
+#   más hacia la izquierda. Forzar reversa con el fondillo hacia la izquierda (la punta hacia la derecha), con un límite
+#   duro, y luego irse a la derecha hasta topar línea, sin correcciones; si toca la línea, seguir empujando a la derecha,
+#   nunca a la izquierda"). fija_der = 1: pidiendo la DERECHA (la izquierda no cambia) la maniobra es:
+#     1) fija_rev pasos ATRÁS con la nariz hacia la derecha (tope duro, sin mirar los sensores);
+#     2) ADELANTE al tope a la derecha hasta tocar la cinta (al menos fija_av_min pasos, como mucho fija_av_max);
+#     3) fija_tras pasos más ADELANTE a la derecha aunque ya la vea;
+#     4) sigue el borde derecho como siempre (comprometido: nunca a la izquierda). Con busca_atras 0 + busca_fin y
+#        post_bloqueo + post_forzar tampoco camina para atrás ni gira a la izquierda al terminar. 0 = como antes.
+# reversa_ver / busca_ciclos (02/12/2026, laptop, corridas #48-#51 con video: 2 V a la derecha bien y 2 mal). Por defecto
+#   0 = como antes.
+#   reversa_ver = 1: la `reversa` (nariz hacia la rama) deja de ser a ciegas: si los sensores VEN la cinta después de
+#     `reversa_ver_min` pasos, retrocede solo `reversa_ver_extra` pasos más y pasa al avance. En las buenas (#48, #51) la
+#     cinta aparecía en los pasos 10-12 de 12 (justo al final); en las malas (#49, #50) en el paso 7 y seguía 4-5 pasos
+#     más, cruzaba la línea y el avance a la derecha (16 pasos) no tocaba la rama.
+#   busca_ciclos > 0: si pierde la cinta siguiendo el borde, en vez de `busca` adelante + `busca_atras` (18) atrás y
+#     terminar perdido (el conductor normal hacía 1 adelante + 15 atrás en bucle y se iba hasta antes del amarillo), hace
+#     `busca_ciclos` ciclos de `busca` pasos ADELANTE hacia la rama + `busca_atras_ciclo` pasos ATRÁS con la nariz hacia la
+#     rama (vuelta de 3 puntos que va girando el carro hacia el lado pedido, sin irse para atrás). Respeta reversa_max_cm.
 # post_forzar = 1 (pedido de la usuaria: "luego de hacer reversa sigue forzando derecha"): en los pasos de post_bloqueo,
 #   avanzar recto también se cambia por avanzar girando hacia la rama pedida (no solo bloquear la otra). 0 = como antes.
 # rev_presupuesto / post_avance (01/12/2026 ~20:40, desktop; pedido de la usuaria tras la corrida #23: "al tocar amarillo se
@@ -85,6 +108,12 @@ PARAMETROS_K = dict(PARAMETROS, buscar_atras=33, reversa=3, giro_reversa=1, avan
 #   forzando la dirección marcada 6 pasos después (post_bloqueo + post_forzar). NO activo. En el simulador sale MUCHO peor
 #   (completa 89 -> 44 %, derecha torcida 86 -> 75 %), pero el simulador contradice a la pista en la reversa de la V.
 #   Para probarlo: PARAMETROS = dict(PARAMETROS_K_FRENO) y en conductor_predictivo.VARIANTES["predictivo"] deriv_reset=1.
+# (02/12/2026, laptop) K2 = K + reversa hasta ver la cinta + búsqueda en ciclos hacia la rama (ver arriba). ACTIVA a pedido
+#   de la usuaria para probar en la pista mientras el desktop la valida y la afina. Para volver a la K (v19):
+#   PARAMETROS = dict(PARAMETROS_K).
+#   Simulador (1500 vueltas): K der 95,2 %; K + reversa_ver (min 6) der 93,6 %, completa 91,6 -> 92,4 %; los ciclos de
+#   búsqueda bajan la derecha a 77-87 %: quedan APAGADOS (busca_ciclos = 0) para que el desktop los afine.
+PARAMETROS_K2 = dict(PARAMETROS_K, reversa_ver=1, reversa_ver_min=6, reversa_ver_extra=1, busca_ciclos=0)
 PARAMETROS_K_FRENO = dict(PARAMETROS_K, rev_presupuesto=20, post_avance=20, post_bloqueo=6, post_forzar=1)
 PARAMETROS_V9 = dict(PARAMETROS, buscar_atras=33, ventana=42, busca_atras=13, memoria=1, atras_extra_der=0,
                      buscar_atras_der=-1)
@@ -133,7 +162,38 @@ M_ATRAS = C.V_REVERSA * 0.88 * C.DT
 # corrija" (el carro llega torcido de la esquina, retrocede hasta la recta y se va a la izquierda). En el simulador
 # con llegada torcida: derecha 82 -> 91 %, izquierda 93 -> 96 %. Para volver: PARAMETROS = dict(PARAMETROS_V10).
 PARAMETROS_V10 = dict(PARAMETROS)
-PARAMETROS = dict(PARAMETROS_K)
+# (02/12/2026, DESKTOP) MANIOBRA FIJA A LA DERECHA (idea de la usuaria; buscar_v_fija.py, pruebas_v_fija/RESUMEN.md). NO
+#   activa (la v19 está congelada; decide la laptop). Solo actúa al contar el amarillo pidiendo la DERECHA (la izquierda y
+#   las curvas normales no cambian): 23 pasos atrás con la nariz a la derecha (tope duro), adelante al tope a la derecha
+#   hasta tocar la cinta, 13 pasos más empujando a la derecha, y sigue el borde derecho. Simulador recalibrado (llegada
+#   como en la pista: perdido, corrido 3-7 cm a la izquierda): derecha K 53 % -> 74 % (duro 47 -> 59 %), K2 40 %;
+#   centrado 94 -> 91 %; izquierda 88 -> 87 %. Para probarlo: PARAMETROS = dict(PARAMETROS_FIJA).
+PARAMETROS_FIJA = dict(PARAMETROS_K, fija_der=1, fija_rev=23, fija_av_min=1, fija_av_max=52, fija_tras=13, ventana=54, busca=2,
+                       post_bloqueo=1)
+# (02/12/2026 ~12:15, laptop) v22 ACTIVA: la FIJA del desktop solo cuando el carro llega PERDIDO a la V (como en las 5
+#   corridas #48-#52); si llega viendo la cinta, la K. Simulador del desktop con la llegada de la pista: derecha K2 40 % ->
+#   FIJA 74 %. Para volver: v21 = dict(PARAMETROS_K2); v19 = dict(PARAMETROS_K).
+# (02/12/2026 ~12:40 y ~13:30, DESKTOP) PEDIDO DE LA USUARIA tras los videos 11:29-11:47 ("no entiendo la necesidad de esa
+#   reversa"; "no es sin reversa, es con una reversa reducida"): la V a la DERECHA con reversa CORTA. NO activa (decide la
+#   laptop). La primera versión (12:40) tenía un error del desktop: tras tocar la línea seguía empujando a la derecha 8 pasos y
+#   durante 40 pasos prohibía corregir a la izquierda; como la rama derecha queda PARALELA al tronco, el carro la tocaba a ~15°
+#   y la cruzaba hacia afuera (der 2 %). Corregida: siempre que pide la derecha (también llegando sobre la línea): 14 pasos
+#   atrás (~13 cm) con la nariz a la derecha, adelante a la derecha hasta tocar la línea (6-17 pasos), 3 más empujando, y
+#   después sigue la línea normal (puede corregir a la izquierda); tope de 18 pasos de reversa desde el amarillo; umbral 0,25.
+#   Simulador (10.000 vueltas, llegando recto como en los videos): derecha 69 % con ~13 cm atrás vs K 94 % con ~25 cm y v22
+#   89 % con ~29 cm; con 6 pasos atrás 37 %. Ver INFORME_DESKTOP 02/12 ~13:30. Para probarlo: PARAMETROS = dict(PARAMETROS_SIN_REVERSA).
+PARAMETROS_SIN_REVERSA = dict(PARAMETROS_K, fija_der=1, fija_si_perdido=0, umbral=0.25, post_forzar=0, fija_rev=14,
+                              fija_av_min=6, fija_av_max=17, fija_tras=3, busca=3, busca_atras=2, busca_fin=0, ventana=39,
+                              post_bloqueo=3, rev_presupuesto=18)
+PARAMETROS_REVERSA_CORTA = PARAMETROS_SIN_REVERSA
+# (02/12/2026 ~13:45, laptop) v23 ACTIVA: la v22 + umbral 0,25 (recomendación 1 del desktop, 13:30: con la calibración de
+#   hoy la cinta se lee 0,31-0,36 y con 0,376 la maniobra no la veía y buscaba hacia atrás). Siguiente opción si igual
+#   retrocede de más: PARAMETROS = dict(PARAMETROS_SIN_REVERSA). Volver: v22 sin umbral, v19 = dict(PARAMETROS_K).
+PARAMETROS_V23 = dict(PARAMETROS_FIJA, fija_si_perdido=1, umbral=0.25)
+# (02/12/2026, laptop) v24 ACTIVA a pedido de la usuaria ("activa la reversa corta"): la V a la derecha con reversa CORTA
+#   (~13 cm, tope 18 pasos desde el amarillo) del desktop. Simulador: der 69 % (v22/v23 ~89 %) llegando recto; decide la
+#   pista. Volver: v23 = dict(PARAMETROS_V23); v19 = dict(PARAMETROS_K).
+PARAMETROS = dict(PARAMETROS_REVERSA_CORTA)
 # (01/12/2026 ~21:30, laptop) PRUEBA ELEGIDA POR LA USUARIA: "la literal" = la K + límite de reversa al tocar el
 # amarillo (rev_presupuesto 20, post_avance 20, post_bloqueo 6, post_forzar 1). OJO: en el simulador sale mucho peor
 # (completa 89 -> 43 %); la pista dijo lo contrario en la #23. Si en la pista se pierde: PARAMETROS = dict(PARAMETROS_K).
@@ -153,14 +213,18 @@ class ConductorBifurcacionDecidida:
         self.lado = 0; self.fase = None; self.n = 0; self.n_fase = 0; self.ultimo = 0
         self.perdido = 0; self.camino = []; self.plan = []; self.recorrido = 0.0; self.n_extra = 0
         self.n_tronco = 0; self.n_ad = 0; self.n_borde = 0; self.n_post = 0; self.n_rev_v = 0; self.n_post_av = 0
+        self.n_ver = -1; self.busca_en_atras = False
         if hasattr(self.base, "reiniciar"):
             self.base.reiniciar()
 
     def avisar(self, lado):
         """lado: 1 = rama izquierda, -1 = rama derecha. Empieza la maniobra."""
         self.lado = lado; self.fase = "acercar" if self.acercar_cm else "buscar_atras"; self.n = 0; self.n_fase = 0
+        if self.fija_der and lado < 0:
+            self.fase = "fija_atras"                # la maniobra fija a la derecha (idea de la usuaria)
         self.ultimo = lado; self.perdido = 0; self.camino = []; self.plan = []; self.recorrido = 0.0; self.n_extra = 0
         self.n_ad = 0; self.n_borde = 0; self.n_post = 0; self.n_rev_v = 0; self.n_post_av = 0
+        self.n_ver = -1; self.busca_en_atras = False
 
     @property
     def activo(self):
@@ -237,6 +301,23 @@ class ConductorBifurcacionDecidida:
             self.ultimo = 1 if ve_l else -1
         afuera, adentro = (perc.l, perc.r) if lado > 0 else (perc.r, perc.l)
 
+        if self.fase == "fija_atras" and self.n_fase == 1 and self.fija_si_perdido and not perc.is_lost:
+            self.fase = "acercar" if self.acercar_cm else "buscar_atras"   # ve la cinta: la maniobra normal
+        if self.fase == "fija_atras":               # fija 1) atrás con la nariz hacia la rama, tope duro
+            if self.n_fase > self.fija_rev:
+                self._cambiar("fija_av")
+            else:
+                return ATRAS[-lado]
+        if self.fase == "fija_av":                  # fija 2) al tope hacia la rama hasta tocar la cinta
+            if (not perc.is_lost and self.n_fase > self.fija_av_min) or self.n_fase > self.fija_av_max:
+                self._cambiar("fija_empuje")
+            else:
+                return ADELANTE[lado]
+        if self.fase == "fija_empuje":              # fija 3) seguir empujando hacia la rama aunque la vea
+            if self.n_fase > self.fija_tras:
+                self._cambiar("borde")
+            else:
+                return ADELANTE[lado]
         if self.fase == "acercar":                  # v3) el conductor normal hasta llegar a la V
             if self.recorrido >= (self.acercar_der if (lado < 0 and self.acercar_der) else self.acercar_cm) / 100:
                 self._cambiar("entrar"); self.n = 0; self.n_ad = 0
@@ -275,7 +356,11 @@ class ConductorBifurcacionDecidida:
             else:
                 return ATRAS[0]
         if self.fase == "reversa":                  # 1) nariz hacia el lado pedido
-            if self.n_fase > self._lado("reversa"):
+            if self.reversa_ver and self.n_ver < 0 and not perc.is_lost and self.n_fase > self.reversa_ver_min:
+                self.n_ver = 0                      # reversa_ver: ya la ve; solo unos pasos más
+            if self.n_ver >= 0:
+                self.n_ver += 1
+            if self.n_fase > self._lado("reversa") or self.n_ver > self.reversa_ver_extra:
                 self._cambiar("atras_recto")
             else:
                 return ATRAS[-lado if self.giro_reversa else 0]
@@ -305,6 +390,19 @@ class ConductorBifurcacionDecidida:
             if perc.is_lost:
                 self.perdido += 1
                 hacia = lado if self.comprometido else (self.ultimo if self.memoria else lado)
+                if self.busca_ciclos:               # ciclos cortos adelante/atrás girando hacia la rama
+                    ciclo = self.busca + self.busca_atras_ciclo
+                    k = self.perdido - 1
+                    self.busca_en_atras = False
+                    if k < ciclo * self.busca_ciclos:
+                        if k % ciclo < self.busca or tope:
+                            return ADELANTE[hacia]
+                        self.busca_en_atras = True
+                        return ATRAS[0 if self.busca_ciclo_recto else -hacia]
+                    if k < ciclo * self.busca_ciclos + self.busca_fin:
+                        return ADELANTE[hacia]
+                    self._terminar()
+                    return self.base(perc)
                 if self.perdido <= self.busca:
                     return ADELANTE[hacia]
                 if self.perdido <= self.busca + self.busca_atras:
@@ -315,9 +413,9 @@ class ConductorBifurcacionDecidida:
                     return ADELANTE[hacia]          # busca_fin: no terminar atrás y perdido: seguir hacia la rama
                 self._terminar()
                 return self.base(perc)
-            if self.perdido > self.busca:          # la reencontró retrocediendo: ganar ángulo antes de avanzar
-                self.n_extra = self.atras_extra + (self.atras_extra_der if lado < 0 else 0)
-            self.perdido = 0
+            if (self.busca_en_atras if self.busca_ciclos else self.perdido > self.busca):   # la reencontró retrocediendo:
+                self.n_extra = self.atras_extra + (self.atras_extra_der if lado < 0 else 0)   # ganar ángulo
+            self.perdido = 0; self.busca_en_atras = False
             self.n_borde += 1                       # un paso más siguiendo el borde con la cinta vista
             if afuera >= self.umbral:
                 giro = lado             # la cinta sigue hacia afuera: girar hacia el lado pedido

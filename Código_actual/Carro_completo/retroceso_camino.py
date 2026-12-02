@@ -28,8 +28,13 @@ FIN_EXTRA = 0        # pasos de más (en reversa, por el plan) si a los 3 s no v
 VOLVER_FIN = 0       # al terminar los 3 s sin ver la cinta: pasos de reversa que puede deshacer hacia adelante
                      # hasta donde la vio por última vez (0 = no vuelve; termina y sigue el conductor)
 REINICIAR_CONDUCTOR = True   # al terminar, reiniciar el estado del conductor normal (ver al_terminar)
-FIN_ADELANTE = 0     # (01/12 ~19:40, desktop, TAREA v15) al terminar los 3 s SIN ver la cinta: pasos ADELANTE buscándola
+FIN_ADELANTE = 20    # (02/12, v26: 0 -> 20 con FIN_CENTRADA) (01/12 ~19:40, desktop, TAREA v15) al terminar los 3 s SIN ver la cinta: pasos ADELANTE buscándola
                      # (la cinta suele quedar adelante); termina en cuanto la ve. No cuentan en los 3 s. 0 = como antes
+FIN_CENTRADA = 1     # (v26, activa para probar; 0 = como la v25) (02/12/2026, laptop, corridas #75-#80: reversa del ROJO) 1 = al terminar los 3 s, si la cinta NO está
+                     # CENTRADA (perdida o solo en un borde), avanzar hacia el lado donde se vio (hasta FIN_ADELANTE pasos)
+                     # hasta tenerla centrada FIN_CENTRADA_PASOS pasos seguidos; recién ahí sigue el conductor. En 5 de 6
+                     # corridas terminaba torcido con la cinta en un borde y el conductor la perdía y se iba para atrás.
+FIN_CENTRADA_PASOS = 2
 FIN_GIRO = 1         # en esos pasos adelante: 1 = girando hacia el último lado donde la vio, 0 = recto
 HISTORIAL_MAX = 120# acciones que guarda pi_conducir para esto (6 s)
 
@@ -84,6 +89,8 @@ class RetrocesoCamino:
         self.fin_adelante = FIN_ADELANTE if fin_adelante is None else fin_adelante
         self.fin_giro = FIN_GIRO if fin_giro is None else fin_giro
         self.reiniciar = REINICIAR_CONDUCTOR if reiniciar is None else reiniciar
+        self.fin_centrada = FIN_CENTRADA
+        self.n_centrada = 0        # pasos seguidos con la cinta centrada en la búsqueda del final
         self.adelante = 0          # pasos adelante dados al final (fin_adelante)
         self.dados = []            # giros de los pasos en reversa ya dados
         self.ultimo_visto = None   # cuántos pasos llevaba la última vez que vio la cinta
@@ -97,6 +104,15 @@ class RetrocesoCamino:
         if not perc.is_lost:
             self.visto = True
             self.ultimo_visto = len(self.dados)
+        if tiempo_acabado and self.fin_centrada:      # (02/12) terminar solo con la cinta centrada
+            centrada = not perc.is_lost and abs(perc.e) < self.corrige_e
+            self.n_centrada = self.n_centrada + 1 if centrada else 0
+            if self.n_centrada >= FIN_CENTRADA_PASOS or (centrada and self.adelante == 0):
+                return None
+            if self.adelante >= self.fin_adelante:
+                return None
+            self.adelante += 1; self.extra += 1
+            return ACTIONS.index((1, 0 if centrada else perc.side)), False, 1
         if tiempo_acabado:
             if not perc.is_lost:
                 return None

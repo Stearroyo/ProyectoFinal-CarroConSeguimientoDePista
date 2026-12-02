@@ -78,7 +78,7 @@ py calcular_medidas.py
 ```
 Va preguntando los números (se pueden escribir las 3 repeticiones separadas por espacios: `52 50 53`),
 calcula la velocidad y los tiempos, y al final pregunta si los guarda en `config_carro.py`.
-Después se vuelve a entrenar, o se le pasan los números a Claude.
+Después se vuelve a entrenar, o se ajustan los números en el simulador.
 
 ## 6. Al terminar
 Volver a cargar el programa del carro: `esp32\carrito_esp32\carrito_esp32.ino` (o el código del proyecto).
