@@ -1,6 +1,6 @@
-"""Entrenamiento enfocado en la REVERSA (01/12/2026): el usuario ve que la reversa es brusca y regresa demasiado.
+"""Entrenamiento enfocado en la REVERSA: el usuario ve que la reversa es brusca y regresa demasiado.
 
-En los registros reales del 01/12: el carro pierde la cinta, avanza ~5 pasos sin verla, frena y retrocede hasta
+En los registros reales: el carro pierde la cinta, avanza ~5 pasos sin verla, frena y retrocede hasta
 17-27 pasos; la reversa encuentra la cinta pero la inercia lo pasa de largo y vuelve a empezar. Aquí se busca el
 conductor con un TOPE de reversa corto (max_reversa 4-12) y la regla de volver solo lo que avanzó a ciegas
 (margen_reversa / razon_ciego), en el simulador realista con el freno calibrado a esas reversas (FRENO 0,6).
@@ -17,7 +17,7 @@ sys.path.insert(0, AQUI)
 import optimizar_realista as OR  # noqa: E402
 import sim_realista as S  # noqa: E402
 
-S.FRENO = 0.6          # calibrado con las reversas reales del 01/12 (media 10 pasos, 20 % llegan a 16+)
+S.FRENO = 0.6          # calibrado con las reversas reales (media 10 pasos, 20 % llegan a 16+)
 S.LARGA = 13           # reversa de más de 12 pasos = larga
 COSTO_CM = 0.001       # castigo por cm retrocedido por vuelta
 

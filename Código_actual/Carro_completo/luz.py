@@ -1,4 +1,4 @@
-"""Lectura de la cinta que se ajusta sola a los cambios de luz (30/11/2026).
+"""Lectura de la cinta que se ajusta sola a los cambios de luz.
 
 Los TCRT5000 leen la cinta negra más débil cuando hay más luz infrarroja en el ambiente (sol, focos): con la
 calibración fija, la cinta completa puede dar 0,6 en vez de 1,0 y el conductor cree que la ve "a medias" (y

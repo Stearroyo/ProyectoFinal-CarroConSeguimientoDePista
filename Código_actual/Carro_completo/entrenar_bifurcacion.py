@@ -5,7 +5,7 @@
     py entrenar_bifurcacion.py --ronda2     # rangos más amplios alrededor del mejor de la primera ronda
     py entrenar_bifurcacion.py --fuerte     # ~150.000 pistas (~35-40 min con 8 núcleos)
 
-Situación real (29/11/2026): la marca AMARILLA está puesta de modo que, cuando el carro frena por ella,
+Situación real: la marca AMARILLA está puesta de modo que, cuando el carro frena por ella,
 los sensores de la cinta ya están casi EN la V. El carro queda DETENIDO esperando que elijan la rama y
 después hace la maniobra. Aquí:
   - pistas tipo "foto" y "mixta" (con V de 45° como la real), física sorteada (perfil logs2);
@@ -42,7 +42,7 @@ ESPACIO = dict(buscar_atras=(10, 40), reversa=(0, 12), giro_reversa=(0, 1), avan
 O.PERFILES["bifurcacion"] = dict(O.PERFIL_LOGS2, dmax=(0.8, 1.2), der=(0.55, 1.10))
 
 # dónde quedan los sensores de la cinta cuando el carro frena por el amarillo, respecto al inicio de la V.
-# Prueba real del 29/11/2026: "despuesito de la V", en el hueco entre las dos ramas -> hasta 20 cm adentro
+# Prueba real: "despuesito de la V", en el hueco entre las dos ramas -> hasta 20 cm adentro
 AVISO_M = (-0.02, 0.20)
 
 

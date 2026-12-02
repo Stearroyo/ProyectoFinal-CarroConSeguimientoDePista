@@ -60,9 +60,9 @@ const int STBY = 13;
 const int PIN_S0 = 25, PIN_S1 = 26, PIN_S2 = 27, PIN_S3 = 33, PIN_OUT = 34;   // TCS3200
 
 // AJUSTES: se cambian desde la interfaz de la Pi (ventana "Ajustes del carro", orden A) y quedan guardados.
-//   - velocidad: con 80 no avanza; con 120 se trababa en las curvas (29/11/2026)
+//   - velocidad: con 80 no avanza; con 120 se trababa en las curvas
 //   - dirección (igual que carrito_solo.ino): golpe % durante GOLPE_MS para llegar al tope y luego sostén %.
-//     Diagnóstico del 29/11/2026: con la dirección al 80-100 % el ESP32 se reinicia en ~1 s; con 65 % no.
+//     Diagnóstico: con la dirección al 80-100 % el ESP32 se reinicia en ~1 s; con 65 % no.
 //     Por eso el golpe tiene un máximo de 75 %.
 //   - impulso de la tracción al arrancar o cambiar de sentido (vence la fricción)
 struct Ajuste { const char* clave; int valor; int defecto; int minimo; int maximo; };
@@ -106,7 +106,7 @@ ColorRef refs[] = {
 // ------------------  FIN DE LA PARTE PARA PEGAR  -------------------
 const int N_REFS = 6, I_NEGRO = 0, I_BLANCO = 1, I_ROJO = 2, I_VERDE = 3, I_AZUL = 4, I_AMARILLO = 5;
 const float PESO_BRILLO = 0.25;         // solo para la distancia que se usa al calibrar (no al clasificar)
-// CLASIFICACIÓN (29/11/2026): solo cuentan ROJO, VERDE, AZUL y AMARILLO. El blanco (el piso) y el negro son
+// CLASIFICACIÓN: solo cuentan ROJO, VERDE, AZUL y AMARILLO. El blanco (el piso) y el negro son
 // "nada": el sensor va al lado de la cinta y casi siempre ve el piso. Se compara solo el TONO (proporción de
 // R, G y B respecto al blanco calibrado), no el brillo, así una marca se reconoce aunque cambie la altura o
 // la luz. El color se lee lo más seguido posible (~60-100 veces por segundo) para no perder segmentos de 5 cm.
@@ -221,7 +221,7 @@ float distanciaTono(float r1, float g1, float b1, float r2, float g2, float b2) 
 }
 
 // Devuelve I_BLANCO ("nada": piso, negro o cualquier gris) o I_ROJO / I_VERDE / I_AZUL / I_AMARILLO.
-// CLASIFICACIÓN POR MEZCLA (30/11/2026). El sensor ve una zona del tamaño de una moneda: en la orilla de una
+// CLASIFICACIÓN POR MEZCLA. El sensor ve una zona del tamaño de una moneda: en la orilla de una
 // marca ve PARTE color y PARTE piso. Rojo + blanco tiene casi la misma proporción R:G:B que el amarillo, así
 // que comparando solo el tono las orillas del rojo salían AMARILLO. Ahora, para cada color, se busca la mejor
 // mezcla  lectura ~ p * color + q * blanco  (mínimos cuadrados, todo relativo al blanco calibrado, así no

@@ -74,7 +74,7 @@ adelante = [a for a in acc if a and P.ACTIONS[a[0]][0] > 0]
 chequeo("F2c si pasa la cinta, vuelve hacia adelante (deshace el camino)", len(adelante) > 0)
 chequeo("F2d la reversa del verde usa la reversa lenta del ESP32", all(a[1] for a in acc[:3]))
 
-# (01/12/2026, desktop, pedido de la usuaria tras las corridas #13 y #18: la reversa de 3 s tiene que ser SEGUIDA)
+# (desktop, pedido de la usuaria tras las corridas #13 y #18: la reversa de 3 s tiene que ser SEGUIDA)
 # alternativa lista: retroceder por el camino por donde vino (retroceso_camino.RetrocesoCamino, VERDE_MODO = "camino").
 # Por defecto sigue "retroceso" (RetrocesoVerde): en el simulador "camino" completa 1-2,5 pts menos (pruebas_verde/RESUMEN.md)
 import retroceso_camino as RCam  # noqa: E402
@@ -102,7 +102,7 @@ fin = [rc2.paso(_Perc(True, side=1), 100 + i, tiempo_acabado=True) for i in rang
 fin_c = rc2.paso(_Perc(False, 0.0), 103, tiempo_acabado=True), rc2.paso(_Perc(False, 0.0), 104, tiempo_acabado=True)
 chequeo("F2j v26: al terminar los 3 s sin la cinta centrada avanza hacia donde la vio y termina al tenerla centrada",
         RCam.FIN_CENTRADA == 1 and all(x and P.ACTIONS[x[0]] == (1, 1) for x in fin) and fin_c[1] is None)
-chequeo("F2i cambiar velocidad dura 3 s y vuelve sola a la 1 (pedido 02/12)",
+chequeo("F2i cambiar velocidad dura 3 s y vuelve sola a la 1 (pedido)",
         getattr(CC, "CAMBIO_VELOCIDAD_SEG", 0) == 3.0 and "velocidad_hasta" in inspect.getsource(P))
 
 print("F3. Conductor como corre en la Pi")

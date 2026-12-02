@@ -46,7 +46,7 @@ class ESP:
         import serial                                    # pip install pyserial
         self.puerto = puerto or buscar_puerto()
         self.ser = serial.Serial(self.puerto, baudios, timeout=0.1)
-        # (01/12/2026) el ESP32 se quedó COLGADO tras una corrida y abrir el puerto ya no lo reiniciaba (no mandaba
+        # el ESP32 se quedó COLGADO tras una corrida y abrir el puerto ya no lo reiniciaba (no mandaba
         # nada): reiniciarlo siempre a propósito con el pulso en EN (RTS). Arranca y manda lecturas en ~0,2 s.
         self.reiniciar_esp()
         time.sleep(3.0)                                  # el ESP se reinicia al abrir el puerto (en la Pi tarda más)

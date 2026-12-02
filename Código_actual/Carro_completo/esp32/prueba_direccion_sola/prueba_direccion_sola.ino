@@ -1,5 +1,5 @@
 /*
- * PRUEBA SIN COMPUTADORA (30/11/2026): al encenderse, mueve SOLO la dirección
+ * PRUEBA SIN COMPUTADORA: al encenderse, mueve SOLO la dirección
  * (izquierda 1 s, centro 0,5 s, derecha 1 s, centro 0,5 s, y repite). La tracción queda frenada:
  * el carro NO avanza. El LED azul (GPIO 2) parpadea mientras corre.
  *

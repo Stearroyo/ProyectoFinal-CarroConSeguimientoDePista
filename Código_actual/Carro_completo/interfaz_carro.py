@@ -113,10 +113,10 @@ barra_superior = ttk.Frame(principal)
 barra_superior.pack(fill="x", pady=(0, 6))
 ttk.Label(barra_superior, text="Comunicacion:", font=("Arial", 10, "bold")).pack(side="left")
 ttk.Label(barra_superior, textvariable=var_estado_com).pack(side="left", padx=(6, 0))
-# (02/12/2026) número de corrida grande y siempre visible, para las pruebas (pedido de la usuaria)
+# número de corrida grande y siempre visible, para las pruebas (pedido de la usuaria)
 ttk.Label(barra_superior, textvariable=var_corrida, font=("Arial", 16, "bold"),
           foreground="#1f4e9c").pack(side="right")
-# (02/12/2026) aviso grande mientras dura la velocidad 2 (para que se note en la presentación)
+# aviso grande mientras dura la velocidad 2 (para que se note en la presentación)
 ttk.Label(barra_superior, textvariable=var_vel_aviso, font=("Arial", 16, "bold"),
           foreground="#d35400").pack(side="right", padx=(0, 20))
 

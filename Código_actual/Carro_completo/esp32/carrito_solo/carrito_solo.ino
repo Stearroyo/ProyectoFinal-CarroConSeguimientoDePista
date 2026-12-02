@@ -35,7 +35,7 @@ const int PIN_BOTON = 0;                     // botón BOOT
 const int LED = 2;
 
 int velocidad = 140;                         // PWM adelante (con 80 no avanza; con 120 se trababa en las
-int velocidadReversa = 140;                  // curvas, 29/11/2026). Se cambia con + / - y queda guardado
+int velocidadReversa = 140;                  // curvas). Se cambia con + / - y queda guardado
 // Se cambian con las órdenes x (dirección) e y (sensores) y quedan guardadas:
 bool DIRECCION_INVERTIDA = false;            // true si "izquierda" gira a la derecha
 bool SENSORES_INVERTIDOS = false;            // true si el sensor del pin 32 está a la DERECHA del carro
@@ -57,14 +57,14 @@ const unsigned long ESPERA_ARRANQUE_MS = 2000;
 //  - si el carro parece TRABADO (ver detectarTrabado), se repite el impulso; si se vuelve a trabar
 //    enseguida, el impulso es más fuerte (impulsoPwm + 40, el doble de largo).
 //  - con las ruedas giradas la tracción lleva extraGiro de PWM de más (orden h): al tope el carro
-//    frena mucho y con PWM 120 se quedaba trabado 2-3 s en las curvas (registros del 29/11/2026).
+//    frena mucho y con PWM 120 se quedaba trabado 2-3 s en las curvas (registros).
 //  - fuerzaDerecha (orden n): fuerza para sostener el giro a la DERECHA, que gira menos que la izquierda.
 //    0 = la misma que fuerzaDireccion.
 const unsigned long ARRANQUE_SUAVE_MS = 30;
 const unsigned long GOLPE_MS = 150;
 int fuerzaDireccion = 80;                    // % para sostener el giro (orden f, se guarda)
 int golpeDireccion = 65;                     // % del golpe inicial de la dirección (orden g, se guarda).
-                                             // Diagnóstico 29/11/2026 (carro levantado): con 80 % o más el
+                                             // Diagnóstico (carro levantado): con 80 % o más el
                                              // motor de dirección reinicia el ESP32 en ~1 s; con 65 % no.
 int extraGiro = 20;                          // PWM extra de tracción con las ruedas giradas (orden h)
 int fuerzaDerecha = 0;                       // % para sostener a la derecha (orden n; 0 = igual que f)

@@ -15,7 +15,7 @@ sys.path.insert(0, AQUI)
 import sim_realista as S  # noqa: E402
 import bifurcacion_decidida as BD  # noqa: E402
 
-# (01/12 ~14:40) V MEDIDA: al contar el amarillo los sensores de cinta ya están 3-9 cm DESPUÉS de la división, así que
+# V MEDIDA: al contar el amarillo los sensores de cinta ya están 3-9 cm DESPUÉS de la división, así que
 # se busca la maniobra v2 (acercar_cm = 0: los sensores ya están en la V). Con la v3 (acercar 31) la derecha daba 3 %.
 ESPACIO = dict(buscar_atras=("ent", 10, 45), reversa=("ent", 0, 16), giro_reversa=("ent", 0, 1), avance_min=("ent", 0, 6),
                avance=("ent", 4, 22), cortar=("ent", 0, 1), ventana=("ent", 25, 70), busca=("ent", 0, 5),

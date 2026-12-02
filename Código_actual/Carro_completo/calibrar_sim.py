@@ -1,5 +1,5 @@
 """Recalibra los rangos de la física del simulador (sim_realista.REAL) para que la conducción simulada se parezca a las
-corridas REALES (TAREA_DESKTOP 01/12 ~16:00: corridas #10, #11 y #12, sensores arreglados y calibración de las 14:51).
+corridas REALES (TAREA_DESKTOP: corridas #10, #11 y #12, sensores arreglados y calibración).
 
     py calibrar_sim.py                 # ~2-4 min en la GPU (sim_gpu.py)
     py calibrar_sim.py --rapido

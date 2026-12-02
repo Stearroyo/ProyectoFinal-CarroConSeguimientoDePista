@@ -52,14 +52,14 @@ MARCA_MAX = 6               # si se queda sobre la marca, decidir con estas lect
 MARCA_CLARA = 3             # marca clara: un color con esta ventaja sobre los demás se decide sin esperar a salir
 COLOR_DIST_MIN = 0.10       # m netos que hay que avanzar desde la marca anterior para contar un color DISTINTO
 COLOR_DIST_PASOS = 160      # ... solo durante estos pasos (8 s) después de contarla: en tramos largos la odometría
-                            # por pasos se descuadra (corridas del 30/11 con 160-230 s entre marcas)
+                            # por pasos se descuadra (corridas con 160-230 s entre marcas)
 
 
 class ContadorColores:
-    """Regla de colores pedida por el usuario (30/11/2026, NO CAMBIARLA): un color se cuenta SIEMPRE (avanzando,
+    """Regla de colores pedida por el usuario (NO CAMBIARLA): un color se cuenta SIEMPRE (avanzando,
     en reversa, perdido o en una maniobra) y el mismo color NO se vuelve a contar hasta que se cuente uno distinto.
 
-    (01/12/2026, corrida 08:54) se decide por MARCA completa, no por lectura: al entrar a la marca amarilla el
+    (corrida) se decide por MARCA completa, no por lectura: al entrar a la marca amarilla el
     sensor leyó 2 veces ROJO en el borde y después AMARILLO; esos 2 rojos se contaron como "otro color" y el
     amarillo volvió a contar (otra pregunta de rama en plena maniobra). Ahora las lecturas de color seguidas (con
     huecos de menos de BLANCO_ENTRE lecturas de blanco/negro) forman UNA marca, y su color es el que más se leyó
@@ -68,7 +68,7 @@ class ContadorColores:
     los demás) se decide en ese momento, para no atrasar las maniobras entrenadas. Una marca se cuenta una vez. En empate gana el último contado
     (no se cuenta): es preferible a contar de más.
 
-    (01/12/2026, corrida #8) junto a la V, retrocediendo perdido, el sensor leyó 3 veces VERDE (no hay marca verde
+    (corrida #8) junto a la V, retrocediendo perdido, el sensor leyó 3 veces VERDE (no hay marca verde
     ahí): se contó como "otro color" y el amarillo volvió a contar (bucle de preguntas de rama). Ahora un color
     DISTINTO al último contado solo cuenta si el carro avanzó al menos COLOR_DIST_MIN metros NETOS (adelante menos
     atrás, odometría por pasos) desde que se contó el anterior: las marcas reales están separadas decenas de cm y
@@ -115,10 +115,10 @@ class ContadorColores:
             return None                               # no avanzó desde la marca anterior: lectura falsa
         self.ultimo_contado = color; self.recorrido = 0.0; self.pasos = 0
         return color
-# carro PEGADO (30/11/2026): sobre la cinta, mandando moverse, y las lecturas crudas no cambian en PEGADO_PASOS
+# carro PEGADO: sobre la cinta, mandando moverse, y las lecturas crudas no cambian en PEGADO_PASOS
 # pasos -> el motor se frenó (fricción con las ruedas giradas) y el ESP32 solo da el impulso de arranque al
 # cambiar de sentido. Se frena 1 paso para que la siguiente orden vuelva a dar el impulso. En los registros del
-# 30/11 solo se activa en los momentos en que el carro estaba quieto 1-2,5 s.
+# solo se activa en los momentos en que el carro estaba quieto 1-2,5 s.
 PEGADO_PASOS = 8
 PEGADO_MEDIAS = (0.15, 0.85)  # un sensor "a medias" sobre la cinta (lectura normalizada con la calibración)
 PEGADO_CRUDO = 50           # variación máxima de la lectura cruda (0-4095) para decir "no se movió"
@@ -127,11 +127,11 @@ PEGADO_CRUDO = 50           # variación máxima de la lectura cruda (0-4095) pa
 PEGADO_REPITE = 40
 EMPUJE_PASOS = 3
 # velocidad 2 (la del rojo) SOLO en recta: se manda V,2 cuando lleva V2_PASOS pasos siguiendo la cinta derecho y
-# centrado (|error| < V2_ERROR); en cuanto se desvía, la pierde o hay maniobra, V,1. (30/11/2026: con el rojo justo
+# centrado (|error| < V2_ERROR); en cuanto se desvía, la pierde o hay maniobra, V,1. (con el rojo justo
 # antes de una curva llegaba a PWM 175, se pasaba de largo y se perdía)
 V2_PASOS = 6
-V2_ERROR = 0.15            # (01/12/2026: 0,25 -> 0,15) en velocidad 2 se pasaba de las curvas: baja antes
-# (02/12/2026, pedido de la usuaria: "que el cambio de velocidad sea más evidente") En las corridas #70-#74 la velocidad
+V2_ERROR = 0.15            # (0,25 -> 0,15) en velocidad 2 se pasaba de las curvas: baja antes
+# (pedido de la usuaria: "que el cambio de velocidad sea más evidente") En las corridas #70-#74 la velocidad
 # 2 NUNCA se aplicó: el carro no llegaba a V2_PASOS pasos rectos seguidos (máx. 2-4 por el zigzag), y el ESP32 solo usa
 # v2 con las ruedas RECTAS. V2_TODO_AVANCE = True: mientras dure la velocidad 2, la Pi sube TEMPORALMENTE el ajuste v1 del
 # ESP32 al valor de v2 (todo avance, recto o girando, va a esa velocidad) y al terminar lo devuelve. Por si la corrida se
@@ -171,9 +171,9 @@ def restaurar_v1(esp):
 V2_FRENO = 0               # pasos de freno al bajar de la 2 a la 1 (apagado: al volver a arrancar el ESP32 da el impulso
                            # de arranque, PWM 170 > la velocidad 2, y anula el freno)
 RETRO_PERDIDA = 24          # acción retroceder (verde): pasos sin cinta antes de terminarla (1,2 s; antes 8:
-                            # el 01/12 el verde llegó con el carro ya pasado de la cinta y cortaba la reversa a
+                            # el verde llegó con el carro ya pasado de la cinta y cortaba la reversa a
                             # los 0,4 s, cuando la volvía a ver a los 0,8 s)
-# (01/12/2026, desktop v14) acción del verde: "camino" = retroceso_camino.RetrocesoCamino (3 s de reversa SEGUIDOS
+# (desktop v14) acción del verde: "camino" = retroceso_camino.RetrocesoCamino (3 s de reversa SEGUIDOS
 # deshaciendo las últimas acciones ejecutadas; pedido de la usuaria tras las corridas #13 y #18, que retrocedían en
 # pedazos) o "retroceso" = RetrocesoVerde (sigue la cinta y vuelve al último negro si la pasa; la de antes)
 VERDE_MODO = "camino"      # v15 (laptop, pedido de la usuaria: 3 s SEGUIDOS). Antes "retroceso". Nota del desktop: "camino" cumple los 3 s seguidos pero completa 1-2,5 pts menos en el sim (pruebas_verde/RESUMEN.md)
@@ -280,14 +280,14 @@ def correr(a, interfaz=None, estado=None):
     else:
         cal = Calibracion.cargar()
         esp = abrir_esp()
-    # (30/11/2026) lectura que se ajusta sola a los cambios de luz (luz.py); AJUSTE_LUZ = False en config_carro.py
+    # lectura que se ajusta sola a los cambios de luz (luz.py); AJUSTE_LUZ = False en config_carro.py
     # para usar la calibración fija de siempre
     luz = AdaptadorLuz(cal.datos) if getattr(C, "AJUSTE_LUZ", True) else cal
     act = crear_actuador(esp)
     global esp_actual
     esp_actual = None if a.simulado else esp
     if not a.simulado:
-        restaurar_v1(esp)                         # (02/12) por si la corrida anterior se cortó en la velocidad 2
+        restaurar_v1(esp)                         # por si la corrida anterior se cortó en la velocidad 2
         esp.enviar_texto("A,L")                   # los ajustes del ESP32 quedan en el resumen de la corrida
     if interfaz is None:
         if a.simulado and a.colores_sim:
@@ -298,7 +298,7 @@ def correr(a, interfaz=None, estado=None):
                 escuchar_teclado()
 
     os.makedirs(C.CARPETA_REGISTROS, exist_ok=True)
-    # (01/12/2026, pedido) número de corrida: para decir "la 18 salió mal, la 19 perfecta" y entrenar con eso
+    # (pedido) número de corrida: para decir "la 18 salió mal, la 19 perfecta" y entrenar con eso
     numero = None if a.simulado else siguiente_numero_corrida()
     nombre = (f"{time.strftime('%Y%m%d_%H%M%S')}{'' if numero is None else f'_corrida{numero:03d}'}"
               f"_{a.modo}{'_sim' if a.simulado else ''}.csv")
@@ -328,7 +328,7 @@ def correr(a, interfaz=None, estado=None):
     empuje = 0; dir_empuje = 0; ultimo_pegado = -10 ** 6   # empujón al otro sentido si se vuelve a pegar
     pendiente = False                             # tras la pausa del giro, ejecutar la acción decidida
     retro = None; retro_lenta = False             # acción retroceder (verde): RetrocesoCamino o RetrocesoVerde
-    retro_rapida = False                          # (01/12, corrida #26) se pegó en el verde: terminar a la velocidad normal
+    retro_rapida = False                          # (corrida #26) se pegó en el verde: terminar a la velocidad normal
     hist_acciones = deque(maxlen=HISTORIAL_MAX)   # últimas acciones EJECUTADAS (d, g, lenta), sin pausas ni frenos
     freno_v2 = 0                                  # pasos de freno pendientes al salir de la velocidad 2
     n_reinicios_esp = 0                           # veces que el ESP32 dejó de mandar lecturas y volvió
@@ -340,7 +340,7 @@ def correr(a, interfaz=None, estado=None):
     if not a.simulado:
         print(f"Modo '{a.modo}'{' SIN MOTORES' if a.sin_motores else ''}. Arranca en 3 s... (Ctrl+C para parar)")
         time.sleep(3)
-    # (01/12/2026, corrida #11) reloj MONÓTONO: la Pi no tiene reloj propio y al sincronizar la hora por internet
+    # (corrida #11) reloj MONÓTONO: la Pi no tiene reloj propio y al sincronizar la hora por internet
     # la hora del sistema saltó 33 min en plena corrida -> "12 s sin ver la línea" falso y se detuvo.
     t0 = time.monotonic()
 
@@ -403,7 +403,7 @@ def correr(a, interfaz=None, estado=None):
         perc.reiniciar(*luz.normalizar(crudo))
         while True:
             t = reloj()
-            if velocidad == 2 and velocidad_hasta is not None and t >= velocidad_hasta:   # (02/12) vuelve sola a la 1
+            if velocidad == 2 and velocidad_hasta is not None and t >= velocidad_hasta:   # vuelve sola a la 1
                 velocidad = 1; velocidad_hasta = None
                 if v1_temporal is not None:               # V2_TODO_AVANCE: devolver el v1 original
                     esp.enviar_texto(f"A,v1,{v1_temporal}"); v1_temporal = None
@@ -438,7 +438,7 @@ def correr(a, interfaz=None, estado=None):
                             forzada_hasta += C.DT            # los pasos de regreso no cuentan en los 3 s
                         if retro.intentos != intentos:
                             eventos.append((round(t, 2), "retroceder: pasó la cinta, vuelve al último negro"))
-                # (01/12, corrida #26) seguro: la acción del verde nunca dura más de RETRO_TOPE_SEG después de su tiempo
+                # (corrida #26) seguro: la acción del verde nunca dura más de RETRO_TOPE_SEG después de su tiempo
                 # (con el motor trabado quedaba esperando un empujón que no se ejecutaba: bloqueo infinito)
                 if retro is not None and t > forzada_hasta + RETRO_TOPE_SEG:
                     eventos.append((round(t, 2), "retroceder: se terminó por tiempo (seguro)"))
@@ -459,7 +459,7 @@ def correr(a, interfaz=None, estado=None):
                 li = [c[0] for c in hist_crudo]; ld = [c[1] for c in hist_crudo]
                 # al menos un sensor A MEDIAS sobre la cinta (400-3500): ahí cualquier movimiento cambia la lectura.
                 # Con los dos completamente sobre la cinta la lectura llega al tope y no cambia aunque avance.
-                # (01/12, corrida #32) "a medias" según la CALIBRACIÓN (0,15-0,85), no con números fijos (400-3500): tras
+                # (corrida #32) "a medias" según la CALIBRACIÓN (0,15-0,85), no con números fijos (400-3500): tras
                 # recalibrar, el sensor izquierdo da ~3000 sobre negro total y en una recta centrada (lecturas fijas) el
                 # detector creía que estaba trabado: frenaba y retrocedía 3 pasos ("se queda pegado").
                 nm = cal.normalizar((sum(li) / len(li), sum(ld) / len(ld)))
@@ -482,7 +482,7 @@ def correr(a, interfaz=None, estado=None):
             girando_quieto = False
             if (pre_giro or pendiente) and (parar_ahora or destrabar):
                 pre_giro = 0; pendiente = False       # hay otra orden (frenar, destrabar): no esperar
-            # (22:00, pedido "maniobras menos bruscas, que le dé tiempo de pensar") la pausa va en TODO cambio de
+            # (pedido "maniobras menos bruscas, que le dé tiempo de pensar") la pausa va en TODO cambio de
             # sentido adelante <-> atrás, aunque las ruedas no cambien de lado
             # (también al empezar la reversa del verde: antes arrancaba de golpe, sin girar primero)
             elif (not pre_giro and not pendiente and getattr(C, "ESPERA_GIRO", 0)
@@ -490,7 +490,7 @@ def correr(a, interfaz=None, estado=None):
                 pre_giro = C.ESPERA_GIRO
             if a.sin_motores or parar_ahora or destrabar:
                 act.parar(); d_ant, g_ant = 0, 0
-            elif empuje:                              # (01/12, corrida #26) ANTES que la reversa lenta del verde
+            elif empuje:                              # (corrida #26) ANTES que la reversa lenta del verde
                 act.mover(dir_empuje, g_ant); empuje -= 1; girando_quieto = "empuje"; hist_crudo.clear()
                 hist_acciones.append((dir_empuje, g_ant, False))
                 if not empuje:
@@ -504,7 +504,7 @@ def correr(a, interfaz=None, estado=None):
                 if not pre_giro:
                     pendiente = True                  # el siguiente paso EJECUTA lo que decidió el conductor
             else:
-                # (21:33) sin esto, tras la pausa el conductor creía que ya había avanzado 1 paso y volvía a la
+                # sin esto, tras la pausa el conductor creía que ya había avanzado 1 paso y volvía a la
                 # reversa sin avanzar nunca: encadenaba reversa-pausa-reversa y se devolvía
                 act.accion(accion); d_ant, g_ant = d_n, g_n; pendiente = False
                 if d_n != 0:
@@ -550,7 +550,7 @@ def correr(a, interfaz=None, estado=None):
             # 2) esperar la siguiente lectura (marca el ritmo de 20 por segundo)
             crudo = esp.esperar_lectura()
             if crudo is None and (not a.simulado or getattr(esp, "prueba_reinicio", False)):
-                # (01/12/2026, corrida 08:44) el ESP32 se reinicia a veces en un pico de corriente (arrancar con
+                # (corrida) el ESP32 se reinicia a veces en un pico de corriente (arrancar con
                 # las ruedas giradas): ~1 s sin lecturas y vuelve con los motores frenados y la velocidad 1.
                 # En vez de parar la corrida, esperar a que vuelva y seguir; los colores los cuenta la Pi.
                 # Esa vez NO se reinició: se quedó colgado. Por eso se le manda el pulso de reinicio (vuelve en ~0,2 s).
@@ -599,14 +599,14 @@ def correr(a, interfaz=None, estado=None):
             # 4) colores: al ENTRAR a un segmento rojo, verde, azul o AMARILLO (bifurcación)
             color = esp.color
             nombre_c = nombre_color(color)
-            # (30/11/2026, pedido) los colores se cuentan SIEMPRE: avanzando, en reversa, con la cinta perdida o en
+            # (pedido) los colores se cuentan SIEMPRE: avanzando, en reversa, con la cinta perdida o en
             # medio de una maniobra. Un color NO se vuelve a contar si es el mismo que el último que se contó,
             # hasta que se cuente un color distinto (así las idas y vueltas sobre una marca no la cuentan dos
             # veces). Se pide verlo LECTURAS_COLOR lecturas seguidas: los colores falsos (piso, sombras) que se
-            # vieron el 29/11 eran de una sola lectura. Y para contar un color nuevo el sensor tiene que haber
+            # vieron eran de una sola lectura. Y para contar un color nuevo el sensor tiene que haber
             # SALIDO de la marca anterior (BLANCO_ENTRE lecturas de blanco): sobre la marca azul, con el carro
-            # detenido, el sensor alternaba azul/verde y habría contado verde-azul-verde... (corrida 14:22).
-            # (01/12/2026) ahora se decide por marca completa: ver ContadorColores.
+            # detenido, el sensor alternaba azul/verde y habría contado verde-azul-verde... (corrida).
+            # ahora se decide por marca completa: ver ContadorColores.
             d_mov = 0 if (parar_ahora or girando_quieto or a.sin_motores) else ACTIONS[accion][0]
             if girando_quieto == "empuje":
                 d_mov = dir_empuje
@@ -715,7 +715,7 @@ def accion_reversa_siguiendo(perc, paso=0):
     """Acción 'retroceder' de un color: atrás girando para que los sensores sigan sobre la cinta
     (atrás, girar las ruedas al lado CONTRARIO de la cinta lleva la nariz hacia ella). Si no la ve,
     hacia el último lado donde la vio. Probado en probar_acciones_color.py."""
-    # (30/11/2026, corrida 22:15: retrocedía zigzagueando de un sensor al otro y terminaba fuera de la cinta)
+    # (corrida: retrocedía zigzagueando de un sensor al otro y terminaba fuera de la cinta)
     # zona muerta 0,3 y giro en PULSOS (1 de cada 2 pasos): corrige con calma
     if perc.is_lost:
         g = -perc.side
@@ -733,7 +733,7 @@ RETRO_EXTRA_MAX = 60        # pasos de más (3 s) que puede durar la acción por
 
 
 class RetrocesoVerde:
-    """Acción 'retroceder' del verde que NO se pierde (01/12/2026, corrida 10:33: retrocedió pasando sobre la
+    """Acción 'retroceder' del verde que NO se pierde (corrida: retrocedió pasando sobre la
     cinta, la dejó ADELANTE y siguió 1,8 s en reversa alejándose).
 
     Guarda cada paso que da desde la última vez que vio la cinta. Si la pierde DESPUÉS de haberla visto en esta

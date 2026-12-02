@@ -4,7 +4,7 @@
     py optimizar_conductor.py --rapido     # versión corta para probar
 
 En cada pista, la física del carro se sortea dentro de lo que se vio en los registros reales del
-29/11/2026: inercia del motor (las ráfagas cortas casi no lo mueven), giro a la derecha más débil,
+inercia del motor (las ráfagas cortas casi no lo mueven), giro a la derecha más débil,
 sensores con caída más gradual, velocidad y tiempos del motor de dirección variables, y el carro
 puede alejarse hasta 25 cm de la cinta y volver. Así el conductor que gana es el que funciona en
 TODO ese rango, no solo con un valor exacto.
@@ -40,7 +40,7 @@ PERFIL_ORIGINAL = dict(
     t_dir=(0.6, 2.0),        # tiempos del motor de dirección (fracción)
     ruido=(0.02, 0.05),
 )
-# Perfil 'logs2' (29/11/2026, 6 corridas con golpe de dirección al 65 %): en las curvas a la derecha
+# Perfil 'logs2' (6 corridas con golpe de dirección al 65 %): en las curvas a la derecha
 # sigue el borde al tope y aun así la pierde por fuera, ida y vuelta decenas de veces -> gira bastante
 # menos a la derecha, inercia y lecturas graduales (muchas entre 0,3 y 0,7).
 PERFIL_LOGS2 = dict(PERFIL_ORIGINAL, tau=(0.15, 0.40), sig=(0.005, 0.010), der=(0.40, 0.85))

@@ -1,4 +1,4 @@
-"""Entrenamiento del conductor en el SIMULADOR REALISTA (sim_realista.py), noche del 30/11/2026.
+"""Entrenamiento del conductor en el SIMULADOR REALISTA (sim_realista.py), noche.
 
     py optimizar_realista.py              # ~1 hora con 8 núcleos
     py optimizar_realista.py --rapido     # para probar

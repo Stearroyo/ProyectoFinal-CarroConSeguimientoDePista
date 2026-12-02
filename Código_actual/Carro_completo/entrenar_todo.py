@@ -36,7 +36,7 @@ import config_carro as C  # noqa: E402
 import optimizar_pista_real as O  # noqa: E402
 import sim_realista as S  # noqa: E402
 
-# La V como en la pista real: (01/12 ~14:50, V MEDIDA, TAREA_DESKTOP "PRIORIDAD AHORA") al contar el amarillo los
+# La V como en la pista real: (V MEDIDA, TAREA_DESKTOP "PRIORIDAD AHORA") al contar el amarillo los
 # sensores de cinta ya están 3-9 cm DESPUÉS de la división (aviso negativo, sorteado por semilla) y el carro PARA (la Pi
 # pregunta la rama). Antes se suponía 0,20-0,32 m antes (era un dato falso).
 SIM = dict(FRENO=0.6, ANTICIPO=(-0.09, -0.03), ANTICIPO_V=None, PARAR_AVISO=True, PAUSA_SOLO_LADO=False,
@@ -75,7 +75,7 @@ ESPACIO_V2 = dict(buscar_atras=("ent", 10, 45), reversa=("ent", 0, 20), giro_rev
 #   cruces = castigo por cruces bruscos / pasos siguiendo la cinta, rev16 = castigo por cada reversa de 16+ pasos
 #   (hasta 10 por vuelta), rama = premio por acertar la rama: izq x fracción izquierda + (1 - izq) x fracción derecha
 PESOS = dict(cruces=1.0, rev16=0.0, rama=0.0, izq=0.7)
-# (01/12 ~16:30) con REAL recalibrado (más inercia, pega y fricción), el duro sube pega y fricción para seguir siendo
+# con REAL recalibrado (más inercia, pega y fricción), el duro sube pega y fricción para seguir siendo
 # más difícil que el normal (antes pega 0,1-0,35 y fricción 0,05-0,15, que ahora serían más suaves que REAL)
 DURO = dict(S.REAL, vibra=(0.45, 0.70), golpe=(0.3, 0.9), golpe_grande=(0.01, 0.05), patina=(0.70, 0.95),
             brillo_min=(0.45, 0.9), pega=(0.2, 0.7), calib=(0.65, 1.15), friccion=(0.12, 0.35))
@@ -90,7 +90,7 @@ def rama_lados(res):
 
 
 def rama_por_estado(res):
-    """(TAREA_DESKTOP 16:10) aciertos por estado de llegada a la V (sim_realista._llegada): A = perdido en el hueco,
+    """(TAREA_DESKTOP) aciertos por estado de llegada a la V (sim_realista._llegada): A = perdido en el hueco,
     B = sobre la cinta (uno o los dos sensores). Devuelve {(estado, lado): fracción} y la fracción de llegadas B."""
     c = {}
     for r in res:
@@ -167,7 +167,7 @@ def puntaje(res, pesos=None):
     p = dict(PESOS, **(pesos or {}))
     n = len(res)
     if p.get("modo") == "conductor":
-        # (TAREA_DESKTOP 01/12 ~16:00, conducción normal) el puntaje de siempre + castigos extra a atascos, pausa de giro
+        # (TAREA_DESKTOP, conducción normal) el puntaje de siempre + castigos extra a atascos, pausa de giro
         # y pérdidas de la cinta; barandas: ni más reversas de 16+ pasos, ni más cruces bruscos, ni completar menos que el
         # ACTUAL en las mismas vueltas.
         s = S.puntaje(res)
@@ -203,11 +203,11 @@ def puntaje(res, pesos=None):
             s -= 1.0 * max(0.0, df["atascos_dentro"] - 1.05 * b["atascos_dentro"] - 0.005)
             s -= 0.01 * max(0.0, df["rev_dentro"] - 1.05 * b["rev_dentro"])
         if p.get("x_rev_dentro"):
-            # (01/12 ~19:50, pista: "se volvió a ir un montón hacia atrás" en la V) castigo por cada paso atrás DENTRO de la V
+            # (pista: "se volvió a ir un montón hacia atrás" en la V) castigo por cada paso atrás DENTRO de la V
             s -= p["x_rev_dentro"] * dentro_fuera(res)["rev_dentro"]
         return s
     if p.get("modo") == "min_estado":
-        # (TAREA_DESKTOP 16:10) la peor de las 4: izquierda/derecha llegando en el hueco (A) o sobre la cinta (B), con los
+        # (TAREA_DESKTOP) la peor de las 4: izquierda/derecha llegando en el hueco (A) o sobre la cinta (B), con los
         # mismos castigos que min_rama (completa menos que el ACTUAL, izquierda total < 98 %)
         izq, der = rama_lados(res)
         frac, _ = rama_por_estado(res)

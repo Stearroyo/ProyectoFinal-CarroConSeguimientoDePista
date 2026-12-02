@@ -1,4 +1,4 @@
-"""Busca los mejores parámetros del conductor predictivo en una copia de la PISTA REAL (foto del 30/11/2026).
+"""Busca los mejores parámetros del conductor predictivo en una copia de la PISTA REAL (foto).
 
     py optimizar_pista_real.py              # búsqueda completa (~20-30 min con 8 núcleos)
     py optimizar_pista_real.py --rapido     # versión corta para probar
@@ -9,7 +9,7 @@ esquinas son de 45° a la DERECHA (el lado al que el carro gira peor), con lados
 bifurcación en V en el lado izquierdo (ramas separadas ~16 cm, tramo paralelo ~30 cm, cada rama sale a
 ~45°). Cada pista varía los largos ±10 % y los ángulos ±5°.
 
-La física se sortea en cada pista dentro de lo que se vio en las corridas reales del 30/11/2026: giro a la
+La física se sortea en cada pista dentro de lo que se vio en las corridas reales: giro a la
 derecha más débil ("Sostén a la derecha" en 0), inercia del motor, reversa a PWM 110-120 y avance a
 120-130, lecturas graduales. El carro puede alejarse hasta 25 cm de la cinta (la pista es un tablero blanco).
 
@@ -34,7 +34,7 @@ import config_carro as C  # noqa: E402
 FISICA = dict(
     tau=(0.15, 0.50),        # inercia del motor de tracción, s (ronda 4: hasta 0,5, el carro real se pega)
     sig=(0.005, 0.010),      # caída del sensor, m
-    # (ronda 3, 30/11/2026 tarde) ajustes actuales del ESP32: avance 130, reversa 130, "Sostén a la derecha" 70
+    # (ronda 3) ajustes actuales del ESP32: avance 130, reversa 130, "Sostén a la derecha" 70
     # (ronda 4) golpe 75 %, sostén 75 %, sostén a la derecha 90 %, extra con ruedas giradas 40
     der=(0.65, 1.00),        # el tope a la derecha es esta fracción del de la izquierda
     v=(1.00, 1.15),          # adelante (fracción de V): PWM 130
@@ -95,7 +95,7 @@ ESPACIO = dict(
 # ---------------------------------------------------------------- la pista
 def pista_real(rng):
     from probar_predictivo import Constructor
-    # (01/12/2026 ~15:00, desktop) V MEDIDA por la usuaria (TAREA_DESKTOP "PRIORIDAD AHORA"): tramos inclinados de
+    # (desktop) V MEDIDA por la usuaria (TAREA_DESKTOP "PRIORIDAD AHORA"): tramos inclinados de
     # ~12 cm a ~42° del tronco (V de 84°), lados paralelos de 30 cm separados 16 cm (centro a centro). Con ancho 0,16 y
     # 42°: (0,16 / 2) / sin(42°) = 0,120 m de tramo inclinado. Antes: 90°, 14-18 cm, 27-33 cm.
     C.BIF_ANGULO_GRADOS = 84
@@ -108,7 +108,7 @@ def pista_real(rng):
     for largo in (0.64, 0.64, 0.68, 0.80, 0.72):   # diag. arriba-der, derecha, diag. abajo-der, abajo, diag. abajo-izq
         k.esquina(45, D).recta(u(largo))
     # lado izquierdo: esquina de 45° a la DERECHA y tronco RECTO de ~0,40 m antes de la división (0,30 aquí + 0,10 que
-    # pone bifurcacion()), V, salida. (01/12 ~18:00: foto de la entrada a la V, "recta ~40 cm"; antes 0,22 + 0,10)
+    # pone bifurcacion()), V, salida. (foto de la entrada a la V, "recta ~40 cm"; antes 0,22 + 0,10)
     k.esquina(45, D).recta(u(0.30))
     k.bifurcacion(fin=u(0.22))
     k.esquina(45, D).recta(u(0.58))            # diag. arriba-izq

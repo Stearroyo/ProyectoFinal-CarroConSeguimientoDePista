@@ -9,7 +9,7 @@ import sim_realista as S, pi_conducir as P
 
 A = json.load(open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, "resultados_desktop", "A_equilibrada_mejor.json")))
 if "params" in A: A = A["params"]
-# (desktop 01/12) los bif_* del candidato (maniobra de la V) se aplican con S.BIF_PARAMS; antes se descartaban
+# (desktop) los bif_* del candidato (maniobra de la V) se aplican con S.BIF_PARAMS; antes se descartaban
 BIF = {k[4:]: v for k, v in A.items() if k.startswith("bif_")}
 A = {k: v for k, v in A.items() if not k.startswith("bif_")}
 ACT = dict(S.conductor_actual(), espera_giro=2)
@@ -18,7 +18,7 @@ CASOS = {"ACTUAL": ACT, "CANDIDATO (como se entrenó)": A, "CANDIDATO con inerci
 
 def uno(a):
     nom, s, verde, duro = a
-    # (01/12 ~15:00, desktop) V MEDIDA: el aviso llega con los sensores 3-9 cm DESPUÉS de la división (antes 0,26 antes)
+    # (desktop) V MEDIDA: el aviso llega con los sensores 3-9 cm DESPUÉS de la división (antes 0,26 antes)
     S.FRENO = 0.6; S.ANTICIPO = (-0.09, -0.03); S.ANTICIPO_V = None; S.PARAR_AVISO = True
     S.BIF_PARAMS = BIF if nom.startswith("CANDIDATO") else {}
     p = dict(CASOS[nom]); eg = int(p.pop("espera_giro", 2))

@@ -1,4 +1,4 @@
-"""Simulador REALISTA de la pista real (30/11/2026, noche): lo de simulador.py + lo que tiene la vida real.
+"""Simulador REALISTA de la pista real: lo de simulador.py + lo que tiene la vida real.
 
 Sobre la copia de la pista de la foto (optimizar_pista_real.pista_real) agrega:
   - el ciclo de la Pi tal como corre en pi_conducir.py: al cambiar entre adelante y reversa, primero FRENA
@@ -9,7 +9,7 @@ Sobre la copia de la pista de la foto (optimizar_pista_real.pista_real) agrega:
     con el detector de pi_conducir: si está pegado 8 pasos con la cinta a medias, frena 1 paso);
   - brillo de la pista que cambia por zonas (reflejos) y la calibración que no coincide del todo;
   - ruido de los sensores y retardo de las órdenes.
-Los rangos se ajustaron para que, con el conductor de la noche del 30/11, salgan las mismas estadísticas que
+Los rangos se ajustaron para que, con el conductor, salgan las mismas estadísticas que
 las corridas reales (reversa ~49 %, ~14 pérdidas y ~8 cruces bruscos de la cinta por 100 pasos siguiéndola).
 
     py sim_realista.py --calibrar      # compara las estadísticas con las del carro real
@@ -25,8 +25,8 @@ sys.path.insert(0, AQUI)
 import config_carro as C  # noqa: E402
 
 # rangos de la física y de las imperfecciones (se sortean por corrida)
-# (01/12/2026 ~16:30, desktop, calibrar_sim.py) RECALIBRADO con las corridas reales #10, #11 y #12 (sensores arreglados,
-# calibración de las 14:51; TAREA_DESKTOP ~16:00). Con el conductor y la V actuales:
+# (desktop, calibrar_sim.py) RECALIBRADO con las corridas reales #10, #11 y #12 (sensores arreglados,
+# calibración; TAREA_DESKTOP). Con el conductor y la V actuales:
 #                 reversa   pausa de giro   pérdidas/100 siguiendo   atascos/min
 #   real          34,6 %    16,5 %          14,5                     3,9
 #   antes (REAL_ANTERIOR) 32,9 %  13,3 %    20,3                     1,29
@@ -64,16 +64,16 @@ REAL_ANTERIOR = dict(
     brillo_min=(0.55, 1.0),       # la cinta se lee con esta fracción en las zonas con reflejo
     calib=(0.75, 1.10),           # desajuste general de la calibración del negro
     retardo=(0, 1),
-    # calibrado con las corridas reales del 30/11 (21:33-22:15): con esto salen ~15 pérdidas y ~7 cruces bruscos
+    # calibrado con las corridas reales: con esto salen ~15 pérdidas y ~7 cruces bruscos
     # de la cinta por 100 pasos siguiéndola (real: 14,1 y 8,0). Las lecturas reales saltan ±0,3 de un paso al otro.
     vibra=(0.35, 0.55),           # vibración: la lectura de cada sensor se multiplica por (1 ± esto) en cada paso
     corre=(0.003, 0.005),         # vibración lateral del sensor, m (se suma a su posición en cada paso)
 )
 ESPERA_GIRO = 3
-FRENO = 0.6      # fracción de la velocidad que queda en cada paso de freno (01/12: calibrar con las reversas reales)
+FRENO = 0.6      # fracción de la velocidad que queda en cada paso de freno (calibrar con las reversas reales)
 ANTICIPO_V = None  # m: distancia sensores de cinta -> V cuando se ve el amarillo (pista real ~0,26; None = la de config)
-PAUSA_SOLO_LADO = False  # (01/12 ~16:20, prueba) True: la pausa de giro solo si las ruedas cambian de lado al cambiar de sentido
-GIRO_AVISO = None     # (01/12 ~18:00) (min, max) grados: al avisar la V, torcer el carro este ángulo (sorteado por semilla;
+PAUSA_SOLO_LADO = False  # (prueba) True: la pausa de giro solo si las ruedas cambian de lado al cambiar de sentido
+GIRO_AVISO = None     # (min, max) grados: al avisar la V, torcer el carro este ángulo (sorteado por semilla;
                       # + = a la izquierda) girando alrededor de los sensores, como si llegara inclinado de la esquina
 CORRIDO_AVISO = None  # (min, max) m: y correrlo de lado (+ = a la izquierda). None = como antes
 PARAR_AVISO = False  # True: el carro se detiene al ver el amarillo (como la Pi, que pregunta la rama)
@@ -132,7 +132,7 @@ def correr(params, semilla, rangos=REAL, espera_giro=ESPERA_GIRO, stats=False, v
     cola = [(1, 0)] * f["retardo"]
     retro = None; t_fin = 0; lenta = False; v_info = dict(verde_off_max=0.0, verde_fin_perdida=None, verde_atras=0,
                                                          verde_salio=False, verde_activa=False)
-    # (01/12, desktop v14) verde: historial de las órdenes EJECUTADAS (sin pausas de giro) para retroceder por el camino
+    # (desktop v14) verde: historial de las órdenes EJECUTADAS (sin pausas de giro) para retroceder por el camino
     # (retroceso_camino.RetrocesoCamino) y medidas de la continuidad de la reversa. Con verde=None no se usa.
     hist_verde = [] if verde is not None else None; verde_hecho = False; v_seg = 0
     if verde is not None:
@@ -146,10 +146,10 @@ def correr(params, semilla, rangos=REAL, espera_giro=ESPERA_GIRO, stats=False, v
     llegada = [(-1, 0, 0, 0)] * len(env.tr.bifs)   # estado al avisar cada V (ver _llegada); -1 = no llegó
     th_tronco = [_rumbo_tronco(env.tr, i0) for i0, _, _ in env.tr.bifs]
     giro_av, corrido_av = _torcedura(semilla)
-    # (01/12 ~16:40, desktop) métricas DENTRO de la maniobra de la V (desde el aviso hasta que termina), para separar lo
+    # (desktop) métricas DENTRO de la maniobra de la V (desde el aviso hasta que termina), para separar lo
     # que pasa en la V de la conducción normal. Solo miden: no cambian la vuelta.
     pasos_man = rev_man = n_rev_man = rev16_man = atascos_man = 0; ini_man = False
-    pasos_pausa = 0                                 # (01/12 ~16:10) pasos en la pausa de giro: solo mide
+    pasos_pausa = 0                                 # pasos en la pausa de giro: solo mide
     while not done:
         man = pol.activo                            # este paso lo decide la maniobra de la V
         # verde[0]: el paso en que empieza, o una función (t, perc) -> True para empezar ahí (p. ej. recién perdida)
@@ -308,7 +308,7 @@ def _angulo_decimas(d):
 
 
 def _llegada(perc, rama, pasos):
-    """(01/12, TAREA_DESKTOP 16:10) cómo llegó el carro a la V al contar el amarillo: (estado, rama, pasos) con
+    """(TAREA_DESKTOP) cómo llegó el carro a la V al contar el amarillo: (estado, rama, pasos) con
     estado 0 = perdido (en el hueco de la V), 1 = un sensor sobre la cinta, 2 = los dos sobre la cinta (p. ej. montado en
     un tramo inclinado); rama = la más cercana a los sensores (1 izq, -1 der; antes de la V siempre 1); pasos = cuánto
     pasó la división, en puntos de la pista (x DS m). Solo para medir: no cambia la vuelta."""
@@ -365,4 +365,4 @@ if __name__ == "__main__":
         with Pool(os.cpu_count()) as p:
             r = evaluar(conductor_actual(), list(range(500, 700)), pool=p)
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
-        print("real (corridas 21:33-22:15): reversa 0.49, perdidas_100 14.1, cruces_100 8.0")
+        print("real (corridas reales): reversa 0.49, perdidas_100 14.1, cruces_100 8.0")

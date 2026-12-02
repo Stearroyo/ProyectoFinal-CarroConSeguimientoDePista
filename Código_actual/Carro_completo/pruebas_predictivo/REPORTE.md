@@ -1,6 +1,6 @@
 # Conductor predictivo: resultados en el simulador
 
-Fecha: 28/11/2026. Medidas de `config_carro.py` al probar: V = 0,20 m/s (supuesta), dirección
+Medidas de `config_carro.py` al probar: V = 0,20 m/s (supuesta), dirección
 0,10 s al tope y 0,15 s de regreso (supuestas), sensores a 30 cm del eje trasero y a 1,5 cm entre sí,
 cinta de 1,8 cm, radio de giro de 33 cm. **100 pistas por escenario**, las mismas pistas para los
 tres conductores (comparación pareada). Todos van envueltos en `ConductorConBifurcacion`.
@@ -201,7 +201,7 @@ Las tablas `_tablas.md` tienen todas las variantes, los cambios de giro por segu
 
 ## Con las medidas reales
 
-Medidas de `config_carro.py` (28/11/2026):
+Medidas de `config_carro.py`:
 - **Giro:** ruedas a 14,3°, así que el radio de giro es de **74 cm** al eje trasero (antes, 33 cm).
 - **Velocidad:** 0,38 m/s adelante y 0,22 m/s en reversa. Un paso adelante son 1,9 cm y uno en reversa, 1,1 cm.
 - **Dirección:** 0,10 s al tope.

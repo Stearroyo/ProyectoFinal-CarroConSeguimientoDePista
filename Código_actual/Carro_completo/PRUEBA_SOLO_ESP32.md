@@ -41,7 +41,7 @@ de 90°, curva, recta...). Una foto de la pista ayuda mucho.
 - Si en una esquina retrocede hacia el lado equivocado y no encuentra la cinta, a los pocos pasos cambia de lado solo.
 - Si gira al revés: cambiar `DIRECCION_INVERTIDA` a `true` en `carrito_solo.ino`. Si avanza al revés: `TRACCION_INVERTIDA`.
 
-## CAUSA de los reinicios (diagnóstico del 29/11/2026, carro levantado)
+## CAUSA de los reinicios (diagnóstico, carro levantado)
 | Etapa (orden) | Resultado |
 | --- | --- |
 | `d0` quieto, motores apagados | sin reinicios (1,5 min) |
@@ -82,10 +82,10 @@ Qué revisar, en orden:
    al tope, subirlo otra vez.
 
 ## Ajustes desde el Monitor Serie (quedan guardados)
-El conductor viene **optimizado** (29/11/2026): se probaron ~150.000 pistas simuladas con la física sorteada
+El conductor viene **optimizado**: se probaron ~150.000 pistas simuladas con la física sorteada
 según los registros del carro real. En 600 pistas de validación completa 92 % (antes 78 %) y es ~30 % más
 rápido. Detalles en `pruebas_optimizacion/RESUMEN.md`.
-Segunda ronda (29/11/2026, ~210.000 pistas, física ajustada a los últimos registros: giro derecho más débil,
+Segunda ronda (~210.000 pistas, física ajustada a los últimos registros: giro derecho más débil,
 más inercia): mismo 90 % de completadas que el anterior pero ~8 % más rápido. Detalles en
 `pruebas_optimizacion_potente/RESUMEN.md`. Al cargar esta versión se borran los ajustes viejos
 de la maniobra (w, r, e, b, a) para usar los optimizados; la calibración, los sensores, la dirección y la
@@ -112,7 +112,7 @@ fuerza se conservan.
   si no lo detecta, subirlo (`q20`).
 - `m` muestra todos los valores actuales.
 
-### Cambios por los registros del 29/11/2026 (5 corridas, la mejor con PWM 140)
+### Cambios por los registros (5 corridas, la mejor con PWM 140)
 - **Se trababa en las curvas** (lecturas fijas 2-3 s con las ruedas al tope y PWM 120): ahora el PWM base
   es 140 y se guarda, con las ruedas giradas suma `h20` (160), y si se vuelve a trabar enseguida el
   impulso es más fuerte y más largo (en el registro sale `# TRABADO otra vez: impulso FUERTE`).
