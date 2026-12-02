@@ -24,7 +24,8 @@ Es el código que corre en el carro para la entrega final. Parte de la versión 
   se corta, se restaura al empezar la siguiente.
 - **La reversa de 3 s termina con la cinta centrada** (`retroceso_camino.FIN_CENTRADA`): si al terminar no la ve
   centrada, avanza hacia donde la vio hasta centrarla (máx. 20 pasos). Sirve para cualquier color con "retroceder".
-- **Interfaz:** número de corrida y aviso grande "VELOCIDAD 2".
+- **Interfaz:** número de corrida, aviso grande "VELOCIDAD 2" y la tabla color - acción solo con las tres acciones
+  del proyecto (frenar 10 s, retroceder 3 s, cambiar velocidad).
 
 Ajustes del ESP32 con los que se probó: v1 100, v2 175, vr 100, rl 100, ip 170, im 60. **Antes de usarlo en un lugar
 nuevo, calibrar la cinta y los colores con la luz de ese lugar.**

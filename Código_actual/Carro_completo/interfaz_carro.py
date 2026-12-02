@@ -7,9 +7,8 @@
 #   - la Pi maneja el carro (pi_conducir.py): conductor predictivo, regla o tabla Q
 #   - INICIAR / DETENER, asociacion color -> accion (con intercambio automatico),
 #     ruta en la bifurcacion, color actual y conteo de segmentos, como antes
-#   - nuevo: accion "Preguntar" (el carro frena y aparece una ventana para decidir: seguir,
-#     parar, ruta izquierda/derecha...), accion "Tomar ruta" (toma la ruta seleccionada),
-#     botones para tomar una ruta en el momento, y los sensores de linea en vivo
+#   - cada color (rojo, verde, azul) tiene una de las tres acciones del proyecto; botones para
+#     tomar una ruta en el momento y los sensores de linea en vivo
 #   - AMARILLO = marca de bifurcacion: SIEMPRE frena y pregunta que rama tomar (izquierda / derecha);
 #     al responder empieza la maniobra de la bifurcacion
 #   - boton "Calibrar colores": calibra el SENSOR DE COLOR (TCS3200) con el carro detenido
@@ -35,7 +34,9 @@ from pi_hardware import COLORES as TODOS_LOS_COLORES
 # ------------------------------------------------------------
 # Acciones (nombre en la interfaz -> nombre en config_colores.py)
 # ------------------------------------------------------------
-ACCIONES = ["Frenar 10 s", "Retroceder 3 s", "Cambiar velocidad", "Tomar ruta", "Preguntar"]
+# Solo las tres acciones del proyecto ("Tomar ruta" y "Preguntar" se quitaron de la tabla: no se usaban;
+# siguen en CODIGO para leer una configuracion guardada vieja)
+ACCIONES = ["Frenar 10 s", "Retroceder 3 s", "Cambiar velocidad"]
 CODIGO = {
     "Frenar 10 s": "frenar",
     "Retroceder 3 s": "retroceder",
@@ -45,7 +46,7 @@ CODIGO = {
 }
 NOMBRE = {v: k for k, v in CODIGO.items()}
 # Estas tres son las del proyecto: cada una la tiene un solo color (si se elige una ya usada,
-# se intercambian). "Tomar ruta" y "Preguntar" las pueden tener varios colores a la vez.
+# se intercambian).
 UNICAS = ("Frenar 10 s", "Retroceder 3 s", "Cambiar velocidad")
 # El sensor de color solo reconoce ROJO, VERDE, AZUL y AMARILLO; el piso blanco y el negro son "nada"
 NADA = ("BLANCO", "NEGRO", "?")
@@ -55,7 +56,11 @@ COLOR_TK = {"ROJO": "#d33", "VERDE": "#2a2", "AZUL": "#36c", "AMARILLO": "#e0b00
             "BLANCO": "#888", "?": "#888"}
 TEXTO_TK = {"AMARILLO": "black"}     # color de la letra sobre cada color (blanco si no está)
 
-config_acciones = {c: NOMBRE.get(CC.ACCION_COLOR.get(c), "Preguntar") for c in COLORES}
+config_acciones = {c: NOMBRE.get(CC.ACCION_COLOR.get(c)) for c in COLORES}
+# si un color quedo guardado sin accion o con una que ya no esta en la tabla, recibe la primera libre
+for _c in COLORES:
+    if config_acciones[_c] not in ACCIONES:
+        config_acciones[_c] = next(a for a in UNICAS if a not in config_acciones.values())
 
 estado = {"corriendo": False, "pregunta": None, "fin": None, "falla": None}
 respuestas = queue.Queue()
@@ -215,11 +220,10 @@ ttk.Label(frame_config, font=("Arial", 10, "bold"),
           text="Siempre: BIFURCACION -> frena y pregunta que rama tomar").grid(
     row=4, column=1, columnspan=len(ACCIONES), sticky="w", padx=8, pady=3)
 ttk.Label(frame_config, font=("Arial", 9), wraplength=560, justify="left",
-          text="Frenar 10 s, Retroceder 3 s (siguiendo la cinta) y Cambiar velocidad (la 2 en las rectas): "
-               "al elegir una ya asignada se intercambian. "
-               "Tomar ruta: toma la ruta seleccionada abajo. Preguntar: el carro frena y pregunta que hacer. "
+          text="Frenar 10 s, Retroceder 3 s (siguiendo la cinta) y Cambiar velocidad (la 2 por 3 s): "
+               "cada color tiene una; al elegir una ya asignada se intercambian. "
                "Las marcas van a la DERECHA de la cinta (por donde pasa el sensor de color). "
-               "La AMARILLA empieza unos 50 cm antes de donde se abre la V."
+               "La AMARILLA va justo antes de la V."
           ).grid(row=5, column=0, columnspan=len(ACCIONES) + 1, sticky="w", padx=5, pady=(5, 0))
 
 # ---------------- Ruta en bifurcacion ----------------
@@ -269,8 +273,7 @@ ttk.Label(frame_diag, text="Ruta seleccionada:", font=("Arial", 10, "bold")).gri
 ttk.Label(frame_diag, textvariable=var_bifurcacion, font=("Arial", 10, "bold")).grid(
     row=3, column=1, sticky="w", padx=(8, 0), pady=3)
 ttk.Label(frame_diag, wraplength=340,
-          text="Se usa cuando un color con 'Tomar ruta' marca la bifurcacion, al responder una pregunta, "
-               "o cuando la camara avisa (avisar_bifurcacion en pi_conducir.py).").grid(
+          text="Es la rama que se respondio en la pregunta del amarillo (o la elegida con los botones).").grid(
     row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
 lbl_fin = ttk.Label(frame_diag, text="", foreground="#444", wraplength=340, justify="left")
 lbl_fin.grid(row=5, column=0, columnspan=2, sticky="w", pady=(8, 0))
@@ -338,7 +341,7 @@ def tomar_ruta_ahora(tecla):
     if estado.get("corriendo"):
         var_bifurcacion.set("IZQUIERDA" if tecla == "i" else "DERECHA")
         PC.enviar_orden(tecla)
-        var_ultimo_comando.set(f"Tomar ruta {var_bifurcacion.get()}")
+        var_ultimo_comando.set(f"Tomar ahora {var_bifurcacion.get()}")
 
 
 def cambiar_velocidad():
